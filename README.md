@@ -11,6 +11,7 @@ Then open http://localhost:8000.
 - `js/content.js`, `js/content-more.js` and `js/content-technical.js` hold the lessons, plans, maths and glossary.
 - `js/content-advanced.js` holds the level 400 section: topics, problems with checked answers, and design briefs.
 - `js/content-quiz.js` holds the checks and judgement calls, `js/content-focus.js` the subjects in focus, and `js/content-project.js` the year-long project.
+- `js/content-library.js` holds each month's lists of things to watch and read.
 - `project/` is the project's starter pack, with its own README.
 - `js/notes.js` handles study times, downloads and the colour setting.
 - `read/`, `sitemap.xml` and part of `index.html` are a plain version for search engines and people without JavaScript. They are written by `tools/build.js`.

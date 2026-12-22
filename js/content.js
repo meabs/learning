@@ -20,9 +20,7 @@ const LESSONS = [
     ["What does softmax do to attention scores?", "Turns them into positive shares that add up to 100%, so the word can take a weighted blend of the others."],
     ["What does raising temperature do?", "Flattens the odds of the next token, so unlikely tokens are drawn more often."],
     ["Why is prompt injection a property of the architecture and not just a bug?", "Instructions and data share one token stream, and nothing in the calculation enforces who wrote what."]],
-  src: [["3Blue1Brown, neural networks series", "https://www.3blue1brown.com/topics/neural-networks", "All seven chapters"],
-    ["Karpathy, Neural Networks: Zero to Hero, lecture 1", "https://karpathy.ai/zero-to-hero.html", "Type one small file by hand"],
-    ["How AI assistance impacts the formation of coding skills", "https://www.anthropic.com/research/AI-assistance-coding-skills", "In the trial, the AI-assisted group averaged 50% on the quiz and the hand-coding group 67%"]] },
+  src: [] },
 
 { id: "attacks", title: "Attacking agents",
   lead: "A chatbot that is fooled says something wrong. An agent that is fooled does something wrong. Here you run the attack, then sort what you find.",
@@ -44,9 +42,7 @@ const LESSONS = [
     ["How does a Crescendo attack work?", "It starts harmless and builds on the model's own replies in small steps, so no single message looks bad."],
     ["What is PyRIT for?", "Microsoft's open-source framework for automating AI red teaming, including single-turn and multi-turn attacks."],
     ["ASI06 is what?", "Memory and Context Poisoning: planted data in memory or context steers later decisions."]],
-  src: [["Microsoft AI Red Teaming 101", "https://learn.microsoft.com/en-us/security/ai-red-team/training", "Ten episodes. Episodes 3 to 7 match this month"],
-    ["AI Red Teaming Playground Labs", "https://www.github.com/microsoft/AI-Red-Teaming-Playground-Labs", "Hands-on challenges. They need Docker and an API key"],
-    ["OWASP Top 10 for Agentic Applications", "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/", "Category names here follow the official list; the ten findings are invented examples"]] },
+  src: [["AI Red Teaming Playground Labs", "https://www.github.com/microsoft/AI-Red-Teaming-Playground-Labs", "Hands-on challenges. They need Docker and an API key"]] },
 
 { id: "guardrails", title: "Building guardrails",
   lead: "A guardrail is a test with a cost. Set it loose and attacks pass. Set it tight and you block your own customers.",
@@ -68,9 +64,7 @@ const LESSONS = [
     ["What is the difference between Inspect only and Inspect and block?", "Inspect only logs what it finds. Inspect and block stops the message too. Start with the first to measure false positives."],
     ["Why can a filter with a 1% false-positive rate still be mostly wrong when it fires?", "Attacks are rare, so 1% of a huge innocent majority outnumbers the attacks it catches."],
     ["What was the most common reason input filters missed attacks in the Unit 42 test?", "Role play: wrapping the request in a persona."]],
-  src: [["Model Armor overview", "https://docs.cloud.google.com/model-armor/overview?hl=en", "Read the limitations section closely"],
-    ["Unit 42, comparing LLM guardrails", "https://unit42.paloaltonetworks.com/comparing-llm-guardrails-across-genai-platforms.md", "June 2025, platforms anonymised"],
-    ["Model Armor: Securing AI Deployments", "https://www.skills.google/course_templates/1385", "A Google Skills course, about two and a half hours"]] },
+  src: [] },
 
 { id: "evals", title: "Measuring with evals",
   lead: "Anyone can say an agent is safe. You'll be able to say how safe, on what, and how sure you are.",
@@ -95,8 +89,7 @@ const LESSONS = [
     ["How do you halve the width of a confidence interval?", "Collect about four times as many runs."],
     ["Why does running agents in a sandbox matter in an eval?", "You are deliberately provoking harmful actions, so the tools must act on something disposable."],
     ["What is error analysis?", "Reading real transcripts, noting the first failure in each, then grouping the notes into failure types you can count."]],
-  src: [["Evals for AI Engineers, Shankar and Husain", "https://www.oreilly.com/library/view/evals-for-ai/9798341660717/", "O'Reilly, October 2026, 240 pages. The book behind the error-analysis method"],
-    ["Inspect documentation", "https://inspect.aisi.org.uk/", "Tutorial, scorers and sandboxing"]] },
+  src: [["Inspect documentation", "https://inspect.aisi.org.uk/", "Tutorial, scorers and sandboxing"]] },
 
 { id: "rules", title: "Rules and governance",
   lead: "Rules differ by country and sector, but good evidence looks much the same everywhere. UK financial services is the worked example here, because its regulators have published what they saw.",
@@ -117,6 +110,5 @@ const LESSONS = [
     ["What belongs in an agent register?", "What is live, who owns it, and the systems and data it can reach. Add its limits and how to stop it."],
     ["Does the FCA's October 2026 paper create new requirements?", "No. It says its examples are illustrative, non-exhaustive and create no new requirements."],
     ["How do you test whether human review works?", "Seed known-bad cases and measure how many reviewers stop, and how long they take."]],
-  src: [["FCA, AI in financial services: good practice and areas for improvement", "https://www.fca.org.uk/publications/good-and-poor-practice/ai-financial-services-good-practice-and-areas-improvement", "October 2026, updated December. The sorted practices are paraphrased, so check the original wording before quoting"],
-    ["Bank of England and FCA AI Consortium report", "https://www.bankofengland.co.uk/report/2026/artificial-intelligence-consortium-report-2026", "3 December 2026"]] }
+  src: [] }
 ];

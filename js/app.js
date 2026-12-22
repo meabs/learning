@@ -10,9 +10,10 @@ const labsOf = m => [...m.sections, ...m.focus.filter(f => f.lab)], LT = COURSE.
 // The chosen level decides where a month opens. The place last read is saved as {m: month, s: section}.
 const LEVELS = { ideas: ["The ideas", "p-ideas"], technical: ["The technical layer", "p-tech"], expert: ["Level 400", "p-adv"] };
 const level = () => LEVELS[Store.get("level")] ? Store.get("level") : "ideas";
-const NAMES = m => [["p-ideas", "Labs"], ...(m.focus.length ? [["p-focus", "In focus"]] : []), ["p-depth", "More depth"], ["p-tech", "Technical layer"], ["p-adv", "Level 400"], ["p-plan", "Four-week plan"], ["p-check", "Check"], ["p-judge", "Judgement call"], ["p-explain", "Explain it back"]];
+const NAMES = m => [["p-ideas", "Labs"], ...(m.focus.length ? [["p-focus", "In focus"]] : []), ["p-depth", "More depth"], ["p-tech", "Technical layer"], ["p-adv", "Level 400"], ["p-plan", "Four-week plan"], ["p-check", "Check"], ["p-judge", "Judgement call"], ["p-explain", "Explain it back"], ["p-more", "Watch and read"]];
 const time = (m, id) => `<p class="note tm">About ${long(Times[id](m))}</p>`;
 const thisMonth = () => new Date().getFullYear() === YEAR ? COURSE[new Date().getMonth()] : null;
+const piece = s => `<li><a href="${s[1]}">${s[0]}</a><span class="by">${s[2]}</span>${s[3]}.</li>`;
 const link = s => `<li><a href="${s[1]}">${s[0]}</a>${s[2] ? ". " + s[2] + "." : ""}</li>`;
 
 function nav() {
@@ -130,7 +131,9 @@ function lesson(m) {
     <section class="band" id="p-judge"><div class="wrap check"><h2>Judgement call</h2>${time(m, "p-judge")}<p class="case">${m.judge.s}</p><p class="note">There is no single right answer, and it doesn't count towards passing the month.</p><div id="jb" class="jud"></div></div></section>
     <section id="p-explain"><div class="wrap check"><h2>Explain it back</h2>${time(m, "p-explain")}<div class="explain"><p><label for="ex">${m.explain.ask}</label></p><textarea id="ex" rows="7"></textarea>
       <div class="row"><button type="button" class="pri" id="cmp">Compare with the key points</button><button type="button" id="ask">Copy a marking prompt</button></div><div id="pts" role="status"></div><p class="note">The marking prompt works in any AI assistant. It contains your answer and the key points.</p></div></div></section>
-    <section class="band"><div class="wrap check"><h2>Start here for more</h2><ul class="src">${m.src.map(link).join("")}</ul><h3>Take it with you</h3><p style="max-width:66ch">The notes hold this month's text, words, recall questions and sources, along with anything you've written here.</p><div class="row"><button type="button" id="dn">Download ${m.month}'s study notes</button></div></div></section>
+    <section class="band" id="p-more"><div class="wrap check"><h2>Watch and read</h2><p style="max-width:66ch">All of this is optional, and it isn't counted in the study times. If you only have time for one of each, take the first.</p>
+      <div class="cols"><div><h3>Watch</h3><ul class="src lib">${m.watch.map(piece).join("")}</ul></div><div><h3>Read</h3><ul class="src lib">${m.read.map(piece).join("")}</ul></div></div>
+      ${m.src.length ? `<h3>Documentation and evidence</h3><ul class="src">${m.src.map(link).join("")}</ul>` : ""}<h3>Take it with you</h3><p style="max-width:66ch">The notes hold this month's text, words, recall questions and sources, along with anything you've written here.</p><div class="row"><button type="button" id="dn">Download ${m.month}'s study notes</button></div></div></section>
     <section class="next"><div class="wrap">${pv ? `<a class="btn" href="#${pv.id}">Back to ${pv.month}</a>` : `<a class="btn" href="#map">Back to the map</a>`}<a class="btn pri" href="#${nx ? nx.id : "recall"}">${nx ? `${nx.month}: ${nx.title}` : "Go to recall"}</a></div></section>`;
   // One broken lab must not take the lesson down with it.
   labsOf(m).forEach(s => { const b = main.querySelector(`#lab-${s.lab} .box`); try { Labs[s.lab](b); } catch (e) { console.error(s.lab, e); b.textContent = "This lab didn't load. Refresh the page to try again."; } });

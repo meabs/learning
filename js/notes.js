@@ -28,14 +28,17 @@ function md(html) {
   const d = document.createElement("template"); d.innerHTML = html;
   return [...d.content.childNodes].map(go).join("").replace(/\n{3,}/g, "\n\n").trim();
 }
+// Everything else a month rests on, without repeating what is already under Watch or Read.
+const sources = m => { const seen = new Set([...m.watch, ...m.read].map(s => s[1])); return [...m.src, ...m.focus.flatMap(f => f.src || []), ...m.papers].filter(s => !seen.has(s[1])); };
 function notes(m) {
+  const lib = a => a.map(s => `- [${s[0]}](${s[1]}). ${s[2]}. ${s[3]}.`).join("\n");
   const list = a => a.map(x => "- " + md(x)).join("\n"), src = a => a.map(s => `- [${s[0]}](${s[1]})${s[2] ? ". " + s[2] + "." : ""}`).join("\n"), mine = [];
   const ex = Store.get("ex_" + m.id, "").trim(), j = Store.get("j_" + m.id), jw = Store.get("jw_" + m.id, "").trim(), pn = Store.get("pn_" + m.id, "").trim();
   if (ex) mine.push(`### ${m.explain.ask}\n\n${ex}`);
   if (j) mine.push(`### ${m.judge.q}\n\nI chose: ${m.judge.o[j.o][0]}.\n\n${jw}`);
   if (pn) mine.push(`### Project: ${m.project[0]}\n\n${pn}`);
   const table = t => "\n\n" + [t[0], t[0].map(() => "---"), ...t.slice(1)].map(r => `| ${r.map(md).join(" | ")} |`).join("\n") + "\n\n";
-  return `# ${m.month}: ${m.title}\n\n${m.lead}\n\n## By the end you can\n\n${list(m.can)}\n\n${mine.length ? `## My own words\n\n${mine.join("\n\n")}\n\n` : ""}${m.sections.map(s => `## ${s.h}\n\n${md(s.p)}`).join("\n\n")}\n\n${m.focus.map(f => `## ${f.h}\n\n${md(f.p)}${f.t ? table(f.t) : "\n\n"}${md(f.after || "")}`).join("\n\n")}\n\n## More depth\n\n${m.more.map(d => `### ${d[0]}\n\n${md(d[1])}`).join("\n\n")}\n\n## The technical layer\n\n${m.maths.map(d => `### ${d[0]}\n\n${md(d[1])}`).join("\n\n")}\n\n## Key points to explain\n\n${m.explain.ask}\n\n${list(m.explain.points)}\n\n## Recall questions\n\n${m.cards.map(c => `- **${c[0]}** ${c[1]}`).join("\n")}\n\n## Words to know\n\n${GLOSSARY.filter(g => g[2] === m.id).map(g => `- **${g[0]}**: ${g[1]}`).join("\n")}\n\n## Sources\n\n${src([...m.src, ...m.focus.flatMap(f => f.src || []), ...m.papers])}\n`.replace(/\n{3,}/g, "\n\n");
+  return `# ${m.month}: ${m.title}\n\n${m.lead}\n\n## By the end you can\n\n${list(m.can)}\n\n${mine.length ? `## My own words\n\n${mine.join("\n\n")}\n\n` : ""}${m.sections.map(s => `## ${s.h}\n\n${md(s.p)}`).join("\n\n")}\n\n${m.focus.map(f => `## ${f.h}\n\n${md(f.p)}${f.t ? table(f.t) : "\n\n"}${md(f.after || "")}`).join("\n\n")}\n\n## More depth\n\n${m.more.map(d => `### ${d[0]}\n\n${md(d[1])}`).join("\n\n")}\n\n## The technical layer\n\n${m.maths.map(d => `### ${d[0]}\n\n${md(d[1])}`).join("\n\n")}\n\n## Key points to explain\n\n${m.explain.ask}\n\n${list(m.explain.points)}\n\n## Recall questions\n\n${m.cards.map(c => `- **${c[0]}** ${c[1]}`).join("\n")}\n\n## Words to know\n\n${GLOSSARY.filter(g => g[2] === m.id).map(g => `- **${g[0]}**: ${g[1]}`).join("\n")}\n\n## Watch\n\n${lib(m.watch)}\n\n## Read\n\n${lib(m.read)}\n\n## Sources\n\n${src(sources(m))}\n`.replace(/\n{3,}/g, "\n\n");
 }
 function save(name, text) {
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/markdown;charset=utf-8" })); a.download = name;

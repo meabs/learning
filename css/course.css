@@ -169,7 +169,7 @@ mark{background:var(--yellow);color:#000;padding:1px 2px}
 .q>*+*{margin-top:12px}
 .band .opts button{background:var(--card)}.band .opts .right{background:var(--greenfill)}.band .opts .wrong{background:var(--redfill)}
 .explain{display:grid;gap:18px;max-width:80ch}
-.explain ul,.src{padding-left:22px}.src li{margin-top:8px}
+.explain ul,.src{padding-left:22px}.src li{margin-top:8px}.lib{margin-bottom:28px}.lib li{margin-top:16px}.lib a{font-weight:600}.lib .by{display:block;font-size:.875em;color:var(--soft)}
 .ans{background:var(--panel);border-radius:10px;padding:16px;white-space:pre-wrap}
 .next{background:var(--blue);color:#fff}
 .next .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding-block:28px}

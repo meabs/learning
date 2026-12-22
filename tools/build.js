@@ -2,13 +2,14 @@
 // Run after changing any lesson: node tools/build.js        Add --check to test that the saved pages are current.
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const root = path.join(__dirname, ".."), site = "https://meabs.github.io/learning/", LICENCE = "https://creativecommons.org/licenses/by/4.0/", checking = process.argv.includes("--check"); let stale = 0;
-const code = ["content", "content-more", "content-technical", "content-advanced", "content-quiz", "content-focus"].map(f => fs.readFileSync(`${root}/js/${f}.js`, "utf8")).join("\n");
+const code = ["content", "content-more", "content-technical", "content-advanced", "content-quiz", "content-focus", "content-library"].map(f => fs.readFileSync(`${root}/js/${f}.js`, "utf8")).join("\n");
 const { COURSE, GLOSSARY, PROJECT, QUARTERS } = vm.runInNewContext(code + "\n" + fs.readFileSync(root + "/js/content-project.js", "utf8") + "\n;({COURSE,GLOSSARY,PROJECT,QUARTERS})");
 const put = (f, text) => { const p = path.join(root, f); if (checking) { if (!fs.existsSync(p) || fs.readFileSync(p, "utf8") !== text) { stale++; console.log("out of date:", f); } } else { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, text); } };
 // Each release gets its own file addresses, so a browser never mixes old files with new ones.
 const own = ["css", "js"].flatMap(d => fs.readdirSync(`${root}/${d}`).sort().map(f => fs.readFileSync(`${root}/${d}/${f}`))), V = require("crypto").createHash("sha256").update(Buffer.concat(own)).digest("hex").slice(0, 10);
 const attr = t => t.replace(/<[^>]+>/g, "").replace(/&/g, "&amp;").replace(/"/g, "&quot;"), li = a => `<ul>${a.map(x => `<li>${x}</li>`).join("")}</ul>`;
 const src = a => li(a.map(s => `<a href="${/^\d{4}\.\d/.test(s[1]) ? "https://arxiv.org/abs/" + s[1] : s[1]}">${s[0]}</a>${s[2] ? ". " + s[2] + "." : ""}`));
+const lib = a => li(a.map(s => `<a href="${attr(s[1])}">${s[0]}</a>. ${s[2]}. ${s[3]}.`));
 const table = t => `<table class="tb"><thead><tr>${t[0].map(c => `<th scope="col">${c}</th>`).join("")}</tr></thead><tbody>${t.slice(1).map(r => `<tr>${r.map((c, i) => `<td data-l="${t[0][i]}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
 const icon = fs.readFileSync(root + "/index.html", "utf8").match(/<link rel="icon"[^>]+>/)[0];
 const page = (file, title, about, body, data) => put("read/" + file, `<!DOCTYPE html>
@@ -47,7 +48,9 @@ ${m.focus.map(f => `<h2>${f.h}</h2>${f.p}${f.t ? table(f.t) : ""}${f.after || ""
 <h2>Can you explain it?</h2><p>${m.explain.ask}</p>${li(m.explain.points)}
 <h2>Judgement call</h2><p>${m.judge.s}</p><p>${m.judge.q}</p>${li(m.judge.o.map(o => o[0]))}<p><a href="../#${m.id}/p-judge">Make the decision and compare your reasons</a></p>
 <h2>Words to know</h2>${li(GLOSSARY.filter(g => g[2] === m.id).map(g => `<b>${g[0]}</b>: ${g[1]}`))}
-<h2>Sources</h2>${src([...m.src, ...m.focus.flatMap(f => f.src || []), ...m.papers, ...m.adv.papers])}
+<h2>Watch</h2>${lib(m.watch)}
+<h2>Read</h2>${lib(m.read)}
+<h2>Sources</h2>${src([...m.src, ...m.focus.flatMap(f => f.src || []), ...m.papers, ...m.adv.papers].filter(s => ![...m.watch, ...m.read].some(l => l[1] === s[1])))}
 <p>${next ? `<a href="${next.id}.html">Next, ${next.month}: ${next.title.toLowerCase()}</a>` : `<a href="./">Back to all months</a>`}</p>
 </article>`, { "@context": "https://schema.org", "@type": "LearningResource", name: m.title, description: attr(m.lead), url: `${site}read/${m.id}.html`, inLanguage: "en-GB", isAccessibleForFree: true, license: LICENCE, teaches: m.can.map(attr), isPartOf: { "@type": "Course", name: "A year of AI", url: site } });
 });
