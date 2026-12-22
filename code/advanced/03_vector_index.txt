@@ -1,0 +1,6 @@
+memory for each vector: 128 bytes exact, 8 bytes coded
+cells searched  data scanned  recall@10  with 100 re-ranked exactly
+             1            2%        61%                          93%
+             4            9%        63%                          99%
+            16           33%        63%                         100%
+            64          100%        63%                         100%

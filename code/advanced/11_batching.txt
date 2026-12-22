@@ -1,0 +1,15 @@
+32 slots, 3,200 requests all waiting at the start
+reply lengths  method       steps  slots busy  mean finish
+identical      static      20,000       100%       10,100
+identical      continuous  20,000       100%       10,100
+varied         static      79,210        25%       40,095
+varied         continuous  19,914        99%        9,900
+
+theory for exponential lengths: the longest of 32 is 4.06 times the average,
+so a static batch keeps 25% of its slots busy
+
+queueing: one server, random arrivals, random job sizes
+  50% busy: average wait   1.0 job lengths, theory   1.0
+  80% busy: average wait   4.0 job lengths, theory   4.0
+  90% busy: average wait   8.7 job lengths, theory   9.0
+  95% busy: average wait  18.1 job lengths, theory  19.0

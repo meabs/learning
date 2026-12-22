@@ -1,0 +1,10 @@
+humans only       68.0% plus or minus 6.5%
+judge only        76.1% plus or minus 1.2%
+judge, corrected  68.6% plus or minus 4.3%
+
+over 1000 repeats, with a true rate of 70%
+humans only       interval contains the truth 95.1% of the time, average half-width 6.3%
+judge only        interval contains the truth 0.0% of the time, average half-width 1.2%
+judge, corrected  interval contains the truth 94.2% of the time, average half-width 4.3%
+
+the corrected judge is worth 2.1 times as many human labels

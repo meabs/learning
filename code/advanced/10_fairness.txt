@@ -1,0 +1,11 @@
+same precision (80%) and same miss rate (30%) for both groups
+  group A: base rate 50%, false positive rate must be 17.5%
+  group B: base rate 20%, false positive rate must be 4.4%
+
+one calibrated score, one threshold of 0.5
+           precision  false positives  missed
+  group A     68.8%           31.2%     31.3%
+  group B     61.6%            3.9%     75.3%
+
+match B's false positives to A's and B's threshold falls to 0.20
+  group B     38.1%           30.9%     24.1%

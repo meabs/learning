@@ -1,0 +1,14 @@
+one attempt passes with probability 0.355
+an accepted attempt is right with probability 0.803, whatever n is
+
+  n  accepted  simulated  right and accepted  wrong and accepted
+  1     35.5%      35.7%               28.5%                7.0%
+  2     58.4%      58.5%               46.9%               11.5%
+  4     82.7%      82.7%               66.4%               16.3%
+  8     97.0%      96.9%               77.9%               19.1%
+ 16     99.9%      99.9%               80.2%               19.7%
+
+at n = 16, what should you improve?
+  nothing                          right 80.2%, wrong but shipped 19.7%
+  model, 30% to 45%                right 88.6%, wrong but shipped 11.4%
+  tests, 10% to 2% wrongly passed  right 95.0%, wrong but shipped 4.7%

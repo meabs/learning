@@ -1,0 +1,12 @@
+believed failure rate 0.50%, so launch today is worth 40,000
+  trials   value of deciding later      cost   net gain
+      50                9,122            100      9,022
+     200               19,170            400     18,770
+     500               26,931          1,000     25,931
+   1,000               31,849          2,000     29,849
+   2,000               35,268          4,000     31,268
+   4,000               37,348          8,000     29,348
+   8,000               38,507         16,000     22,507
+  16,000               39,120         32,000      7,120
+best of these: 2,000 trials, worth 31,268 after costs
+knowing the exact rate would be worth 39,759, so never pay more than that

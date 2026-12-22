@@ -10,6 +10,8 @@ const Track = {
   tasks: m => m.weeks.filter((_, i) => Store.get(`it_${m.id}_${i}`, false)).length
 };
 
+// Optional problems solved. Shown on the page, but never part of passing a month.
+const solved = m => m.adv.probs.filter((_, i) => Store.get(`a_${m.id}_${i}`, false)).length;
 function trackerPage(main, passed) {
   const now = new Date();
   main.innerHTML = `<section class="jh"><div class="wrap"><h1 tabindex="-1">Your progress</h1><div class="big" id="tt"></div></div></section>
@@ -31,7 +33,7 @@ function trackerPage(main, passed) {
     const mx = Math.max(goal, ...W.map(w => w.h));
     $("tk").innerHTML = `<div class="boxes wk">${W.map(w => `<div><b>${+w.h.toFixed(2)}</b><i class="${w.h >= goal ? "hit" : ""}" style="height:${Math.round(w.h / mx * 110) + 2}px"></i>${w.a.getDate()}<br>${w.a.toLocaleDateString("en-GB", { month: "short" })}</div>`).join("")}</div>
       <p class="say">${!E.length ? "Nothing logged yet. Your first entry starts the chart." : W[7].h >= goal ? "You've reached this week's target." : W[7].h ? `${Track.hm(goal - W[7].h)} to go this week.` : W[6].h ? "Nothing yet this week. Even 20 minutes of recall cards counts." : "Two quiet weeks. Pick one lab and start there."}</p><p class="note">Bars turn yellow in weeks that reach your target.</p>`;
-    $("tq").innerHTML = COURSE.map(m => { const k = Track.tasks(m), h = Track.month(m.n), q = m.quiz.filter((_, i) => Store.get(`q_${m.id}_${i}`, false)).length; return `<li><span><a href="#${m.id}">${m.month}: ${m.title}</a><br><span class="note">${k} of 4 weekly tasks, ${q} of ${m.quiz.length} check questions, ${Store.get("ex_" + m.id, "").trim().length >= 40 ? "explained back" : "not explained back yet"}</span></span><span class="mb"><span class="t"><i class="${passed(m) ? "y" : ""}" style="width:${(k + q) / (4 + m.quiz.length) * 100}%"></i></span><b>${h ? Track.hm(h) : passed(m) ? "passed" : ""}</b></span></li>`; }).join("");
+    $("tq").innerHTML = COURSE.map(m => { const k = Track.tasks(m), h = Track.month(m.n), q = m.quiz.filter((_, i) => Store.get(`q_${m.id}_${i}`, false)).length; return `<li><span><a href="#${m.id}">${m.month}: ${m.title}</a><br><span class="note">${k} of 4 weekly tasks, ${q} of ${m.quiz.length} check questions, ${Store.get("ex_" + m.id, "").trim().length >= 40 ? "explained back" : "not explained back yet"}${solved(m) ? `, ${solved(m)} of ${m.adv.probs.length} level 400 problems` : ""}</span></span><span class="mb"><span class="t"><i class="${passed(m) ? "y" : ""}" style="width:${(k + q) / (4 + m.quiz.length) * 100}%"></i></span><b>${h ? Track.hm(h) : passed(m) ? "passed" : ""}</b></span></li>`; }).join("");
     $("te").innerHTML = E.length ? E.slice(0, 60).map(e => `<li><span>${esc(label[e.w] || "Something else")}<br><span class="note">${new Date(e.d + "T12:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" })}${e.n ? ". " + esc(e.n) : ""}</span></span><span class="row" style="align-items:center"><b>${Track.hm(e.h)}</b><button type="button" data-k="${esc(e.k)}" aria-label="Remove ${Track.hm(e.h)} on ${esc(e.d)}">Remove</button></span></li>`).join("") : `<li><span>Entries appear here as you log them.</span></li>`;
   };
   $("td").oninput = () => { touched = true; };

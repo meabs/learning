@@ -1,0 +1,13 @@
+tries on each prompt      1      10     100    1000
+same everywhere         2.0%   18.3%   86.7%  100.0%
+5% are weak spots       2.0%    5.0%    5.0%    5.0%
+
+400 prompts, 25 tries each
+same everywhere      average 2.2%, variance is 1.0 times what chance explains
+5% are weak spots    average 2.0%, variance is 10.5 times what chance explains
+
+zero failures in n tests, then a million uses
+n =       300: rate could be 9.94e-03, so up to    9,936 failures
+n =     3,000: rate could be 9.98e-04, so up to      998 failures
+n =    30,000: rate could be 9.99e-05, so up to      100 failures
+n = 3,000,000: rate could be 9.99e-07, so up to        1 failures

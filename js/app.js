@@ -22,7 +22,7 @@ function home() {
     <div class="go"><a class="btn pri" href="#${up ? up.id : "recall"}">${!up ? "Go to recall" : passed ? `Continue with ${up.month}` : "Start with January"}</a>${now && now !== up ? `<a class="btn" href="#${now.id}">Go to ${now.month}</a>` : ""}</div></div>
     <nav class="sign" aria-label="Course route"><p class="end">December</p><svg class="tip" viewBox="0 0 46 30" aria-hidden="true"><path d="M23 0L46 30H0z" fill="#fff"/></svg>
     <ol class="route">${COURSE.map(m => `<li><svg viewBox="0 0 44 46" aria-hidden="true"><path d="M0 40L22 8H44" fill="none" stroke="#fff" stroke-width="10"/></svg><a href="#${m.id}"><span class="patch${done(m) ? " done" : ""}">${m.n}</span><span>${m.title}${done(m) ? '<span class="skip">, passed</span>' : ""}</span></a></li>`).join("")}</ol></nav></div></section>
-    <section class="home2 wrap"><h2>Two levels in every month</h2><div class="two2"><div><h3>The ideas</h3><p>Plain English and labs you can play with. You need no background, and you could stop here and still hold your own in most conversations about AI.</p></div><div><h3>The technical layer</h3><p>The maths, a short program with its real output, the papers behind it and the questions nobody has settled. It's written for someone starting a technical job at an AI company.</p></div></div></section>
+    <section class="home2 wrap"><h2>Choose how far to go</h2><div class="two2 three"><div><h3>The ideas</h3><p>Plain English and labs you can play with. You need no background, and you could stop here and still hold your own in most conversations about AI.</p></div><div><h3>The technical layer</h3><p>The maths, a short program with its real output, the papers behind it and the questions nobody has settled. It's written for someone starting a technical job at an AI company.</p></div><div><h3>Level 400, if you want it</h3><p>Derivations, expert methods, a harder program and problems to work out, with every answer checked. It's optional and never holds up your progress.</p></div></div></section>
     <section class="home2 wrap"><h2>How a month works</h2><ol class="steps">
       <li><h3>Week 1: work the labs</h3><p>Predict what will happen, change something, then look.</p></li>
       <li><h3>Weeks 2 and 3: go deeper and build</h3><p>Read, run the program, and try the idea on something real.</p></li>
@@ -31,8 +31,27 @@ function home() {
     <section class="home2 wrap"><h2>Go straight to a lab</h2><div class="labs">${COURSE.map(m => `<div><h3><span class="patch${done(m) ? " done" : ""}">${m.n}</span>${m.title}</h3><ul>${m.sections.map(s => `<li><a href="#lab-${s.lab}">${s.lt}</a></li>`).join("")}</ul></div>`).join("")}</div></section>`;
 }
 
+// The optional section. Answers are saved as a_<month>_<n> and never affect whether a month is passed.
+function advanced(m, program) {
+  const tally = () => { const k = m.adv.probs.filter((_, i) => Store.get(`a_${m.id}_${i}`, false)).length; $("as").textContent = k ? `${k} of ${m.adv.probs.length} solved.` : "A calculator is fine. Close answers count."; };
+  let loaded = false; $("adv").ontoggle = () => { if ($("adv").open && !loaded) { loaded = true; program("advanced/" + m.adv.code[0], "ad", "ao"); } };
+  $("acp").onclick = e => copy($("ad").textContent, e.currentTarget);
+  main.querySelectorAll(".pb").forEach(f => {
+    const i = +f.dataset.p, p = m.adv.probs[i], say = f.querySelector(".say"), ans = f.querySelector(".ans"), tell = (c, t) => { say.className = "say " + c; say.textContent = t; };
+    if (Store.get(`a_${m.id}_${i}`, false)) tell("ok", "Solved.");
+    f.onsubmit = e => {
+      e.preventDefault(); const raw = f.querySelector("input").value.replace(/[,\s%£$]/g, ""), v = Number(raw), a = p[1]();
+      if (!raw || !Number.isFinite(v)) return tell("bad", "Enter a number, such as 12.5.");
+      if (Math.abs(v - a) <= Math.abs(a) * p[2] + 1e-9) { Store.put(`a_${m.id}_${i}`, true); tell("ok", "Right. Compare your method with the working."); ans.hidden = false; f.querySelector("[data-w]").textContent = "Hide the working"; tally(); }
+      else tell("bad", Math.abs(v / a) > 10 || Math.abs(v / a) < .1 ? "Not close yet. Check the units and the size of your answer." : v > a ? "Too high. Try again." : "Too low. Try again.");
+    };
+    f.querySelector("[data-w]").onclick = e => { ans.hidden = !ans.hidden; e.currentTarget.textContent = ans.hidden ? "Show the working" : "Hide the working"; };
+  });
+  tally();
+}
+
 function lesson(m) {
-  const nx = COURSE[m.n], pv = COURSE[m.n - 2], jump = [["p-ideas", "Labs"], ["p-depth", "More depth"], ["p-tech", "Technical layer"], ["p-plan", "Four-week plan"], ["p-check", "Check"], ["p-explain", "Explain it back"]];
+  const nx = COURSE[m.n], pv = COURSE[m.n - 2], jump = [["p-ideas", "Labs"], ["p-depth", "More depth"], ["p-tech", "Technical layer"], ["p-adv", "Level 400"], ["p-plan", "Four-week plan"], ["p-check", "Check"], ["p-explain", "Explain it back"]];
   main.innerHTML = `<section class="jh"><div class="wrap"><div class="row" style="flex-wrap:nowrap"><span class="patch${done(m) ? " done" : ""}" id="jp" aria-hidden="true">${m.n}</span><h1 tabindex="-1">${m.title}</h1></div><p>${m.lead}</p>
       <div class="outs"><div><h2>By the end you can</h2><ul>${m.can.map(c => `<li>${c}</li>`).join("")}</ul></div><div><h2>What it builds on</h2><p>${m.need}</p></div></div></div></section>
     <div class="jump"><div class="wrap scroll">${jump.map(j => `<button type="button" data-to="${j[0]}">${j[1]}</button>`).join("")}</div></div>
@@ -41,6 +60,12 @@ function lesson(m) {
     <section class="wrap check" id="p-tech"><h2>The technical layer</h2><div class="cols">${m.maths.map(d => `<div class="mth"><h3>${d[0]}</h3>${d[1]}</div>`).join("")}</div>
       <div class="prog"><div><h3>Run it yourself</h3><p>${m.code[1]}</p><p class="note">Python 3${m.id === "transformer" ? " with numpy" : ", with no extra packages"}. <a href="code/${m.code[0]}.py">Open ${m.code[0]}.py</a></p><div class="row"><button type="button" id="ccp">Copy the program</button></div></div><div><pre tabindex="0" aria-label="Program"><code id="cd">Loading the program.</code></pre><h3>What it prints</h3><pre tabindex="0" aria-label="Output"><code id="co"></code></pre></div></div>
       <div class="cols"><div><h3>Papers and primary sources</h3><ul class="src">${m.papers.map(link).join("")}</ul></div><div><h3>Still being argued about</h3><ul class="src">${m.open.map(o => `<li>${o}</li>`).join("")}</ul></div></div></section>
+    <section class="wrap check adv" id="p-adv"><details id="adv"><summary><span><b>Level 400</b><span class="note">Optional, for experts. It doesn't count towards passing the month.</span></span></summary>
+      <p class="pre">You'll need: ${m.adv.need}</p><div class="cols">${m.adv.topics.map(d => `<div class="mth"><h3>${d[0]}</h3>${d[1]}</div>`).join("")}</div>
+      <div class="prog"><div><h3>Run it yourself</h3><p>${m.adv.code[1]}</p><p class="note">Python 3${m.adv.code[2] ? " with " + m.adv.code[2] : ", with no extra packages"}. <a href="code/advanced/${m.adv.code[0]}.py">Open ${m.adv.code[0]}.py</a></p><div class="row"><button type="button" id="acp">Copy the program</button></div></div><div><pre tabindex="0" aria-label="Advanced program"><code id="ad">Loading the program.</code></pre><h3>What it prints</h3><pre tabindex="0" aria-label="Advanced program output"><code id="ao"></code></pre></div></div>
+      <h3 class="ah">Work it out</h3><p class="note" id="as" role="status"></p>${m.adv.probs.map((p, i) => `<form class="pb" data-p="${i}"><p id="pq${i}">${p[0]}</p><div class="row"><input type="text" inputmode="decimal" autocomplete="off" id="pi${i}" aria-label="Your answer to problem ${i + 1}" aria-describedby="pq${i}">${p[3] ? `<span class="un">${p[3]}</span>` : ""}<button type="submit">Check</button><button type="button" data-w="${i}">Show the working</button></div><p class="say" role="status"></p><div class="ans" hidden>${p[4]}</div></form>`).join("")}
+      <h3 class="ah">Design brief</h3><p>${m.adv.brief[0]}</p><details class="pts"><summary>What a strong answer covers</summary><ul>${m.adv.brief[1].map(x => `<li>${x}</li>`).join("")}</ul></details>
+      <h3 class="ah">Papers</h3><ul class="src">${m.adv.papers.map(p => link([p[0], A + p[1]])).join("")}</ul></details></section>
     <section class="band" id="p-plan"><div class="wrap check"><h2>Your four weeks</h2><div class="parts four">${m.weeks.map((w, i) => check(`it_${m.id}_${i}`, `<b>Week ${i + 1}</b><br>${w}`, Store.get(`it_${m.id}_${i}`, false))).join("")}</div></div></section>
     <section class="wrap check" id="p-check"><h2>Check yourself</h2><p id="qstat" role="status"></p>${m.quiz.map((q, i) => `<div class="q"><h3>${q.q}</h3><div id="q${i}"></div></div>`).join("")}</section>
     <section class="band" id="p-explain"><div class="wrap check"><h2>Explain it back</h2><div class="explain"><p><label for="ex">${m.explain.ask}</label></p><textarea id="ex" rows="7"></textarea>
@@ -49,10 +74,10 @@ function lesson(m) {
     <section class="next"><div class="wrap">${pv ? `<a class="btn" href="#${pv.id}">Back to ${pv.month}</a>` : `<a class="btn" href="#map">Back to the map</a>`}<a class="btn pri" href="#${nx ? nx.id : "recall"}">${nx ? `${nx.month}: ${nx.title}` : "Go to recall"}</a></div></section>`;
   // One broken lab must not take the lesson down with it.
   m.sections.forEach(s => { const b = main.querySelector(`#lab-${s.lab} .box`); try { Labs[s.lab](b); } catch (e) { console.error(s.lab, e); b.textContent = "This lab didn't load. Refresh the page to try again."; } });
-  main.querySelectorAll("[data-to]").forEach(b => b.onclick = () => $(b.dataset.to).scrollIntoView());
+  main.querySelectorAll("[data-to]").forEach(b => b.onclick = () => { if (b.dataset.to === "p-adv") $("adv").open = true; $(b.dataset.to).scrollIntoView(); });
   main.querySelectorAll("[id^=it_]").forEach(c => c.onchange = () => Store.put(c.id, c.checked));
-  const get = x => fetch(`code/${m.code[0]}.${x}`).then(r => r.ok ? r.text() : Promise.reject(r.status));
-  Promise.all([get("py"), get("txt")]).then(([p, o]) => { if (page === m.id) { $("cd").textContent = p; $("co").textContent = o; } }, () => { if (page === m.id) $("cd").textContent = "The program didn't load. Use the link to open it."; });
+  const program = (file, code, out) => { const get = x => fetch(`code/${file}.${x}`).then(r => r.ok ? r.text() : Promise.reject(r.status)); Promise.all([get("py"), get("txt")]).then(([p, o]) => { if (page === m.id) { $(code).textContent = p; $(out).textContent = o; } }, () => { if (page === m.id) $(code).textContent = "The program didn't load. Use the link to open it."; }); };
+  program(m.code[0], "cd", "co"); advanced(m, program);
   $("ccp").onclick = e => copy($("cd").textContent, e.currentTarget);
   const status = () => { const k = m.quiz.filter((_, i) => Store.get(`q_${m.id}_${i}`, false)).length; $("qstat").textContent = k === m.quiz.length ? "Passed. Its recall cards are in your deck." : `${k} of ${m.quiz.length} answered correctly.`; $("jp").classList.toggle("done", done(m)); nav(); };
   m.quiz.forEach((q, i) => choice($("q" + i), q.a, ok => { if (ok) { Store.put(`q_${m.id}_${i}`, true); status(); } }));

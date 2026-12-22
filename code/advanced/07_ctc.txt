@@ -1,0 +1,6 @@
+cat   forward 0.0458216309   brute force 0.0458216309
+aa    forward 0.0031742526   brute force 0.0031742526
+caat  forward 0.0016349591   brute force 0.0016349591
+16,384 paths, 865 different words, total probability 1.000000
+greedy decoding says aatc at 0.0084
+the most likely word is cat at 0.0458

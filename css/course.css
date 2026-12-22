@@ -132,7 +132,7 @@ svg text{font-family:Overpass,Arial,sans-serif;fill:currentColor}
 .opts .right{background:var(--greenfill);border-color:var(--greenfill);color:#fff}
 .opts .wrong{background:var(--redfill);border-color:var(--redfill);color:#fff}
 .case{font-size:19px;line-height:1.45;max-width:58ch}
-pre{font-variant-ligatures:none;overflow-x:auto;margin:0;background:var(--card);border-radius:8px;padding:14px;font:14px/1.55 "Overpass Mono",Consolas,monospace}
+pre{overflow-x:auto;margin:0;background:var(--card);border-radius:8px;padding:14px;font:14px/1.55 "Overpass Mono",Consolas,monospace;font-variant-ligatures:none}
 code{font-family:"Overpass Mono",Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
 mark{background:var(--yellow);color:#000;padding:1px 2px}
 .set{list-style:none;display:grid;gap:4px}
@@ -206,3 +206,11 @@ mark{background:var(--yellow);color:#000;padding:1px 2px}
 @media(max-width:520px){.mon .mb{grid-template-columns:70px 52px}}
 .glo{display:grid;gap:0 48px;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));margin:0}.glo>div{border-bottom:1px solid var(--line);padding-block:12px}.glo dt{font-weight:800;font-size:18px}.glo dd{margin:2px 0 0}
 .parts.four{grid-template-columns:repeat(auto-fit,minmax(min(100%,max(230px,21%)),1fr))}
+/* The optional level 400 section */
+.adv{padding-top:0}.adv>details{border:2px solid var(--ink);border-radius:14px}.adv>details>summary{cursor:pointer;padding:18px clamp(16px,2.2vw,28px);list-style:none;display:flex;gap:16px;align-items:center;justify-content:space-between}
+.adv>details>summary::-webkit-details-marker{display:none}.adv>details>summary::after{content:"Open";font-weight:800;border:2px solid;border-radius:8px;padding:8px 16px}.adv>details[open]>summary::after{content:"Close"}
+.adv summary b{display:block;font-size:clamp(24px,2.6vw,32px);line-height:1.2}.adv summary .note{display:block;margin-top:4px}
+.adv>details>:not(summary){margin-inline:clamp(16px,2.2vw,28px)}.adv .pre{margin-block:4px 24px}.adv .ah{margin-top:36px}.adv .ah+p{margin-top:8px;max-width:66ch}
+.pb{padding-block:20px;border-bottom:1px solid var(--line)}.pb p{max-width:66ch}.pb .row{margin-top:12px;align-items:center}.pb input{width:150px}.pb .un{font-weight:600}.pb .say:empty{display:none}.pb .ans{margin-top:12px;max-width:72ch}
+.pts{margin-top:12px}.pts summary{cursor:pointer;font-weight:800;padding-block:8px}.pts ul{margin-top:4px;max-width:66ch}.adv .src{margin-bottom:28px}
+@media(min-width:1000px){.two2.three{grid-template-columns:repeat(3,1fr)}}
