@@ -25,7 +25,7 @@ Labs.system = el => {
 
 Labs.fca = el => {
   const C = [["Staff are invited to try to break the tool before launch.", 1, "The paper describes this kind of challenge as good practice."], ["Reviews of live outcomes happen, but with long gaps between them.", 0, "Harm can build up unseen in the gaps."],
-    ["A central register lists every live agent, its owner and what it can reach.", 1, "You can't control what you can't list."], ["The team relies on the vendor's assurance that the model is safe.", 0, "Assurances should be challenged and tested."],
+    ["Agents are registered in a central inventory.", 1, "You can't control what you can't list."], ["The team relies on the vendor's assurance that the model is safe.", 0, "Assurances should be challenged and tested."],
     ["Dashboards report uptime and response time, and nothing about customers.", 0, "Technical measures alone don't show whether customers are treated well."], ["Escalation routes and controls are designed before the agent gets more autonomy.", 1, "Controls first, autonomy second."],
     ["A person signs off every output, usually without reading it.", 0, "Human review can become a box-ticking exercise."], ["Outcomes are tested for customers with different characteristics.", 1, "An average can hide a group that is being badly served."]];
   let i = 0, r = 0;

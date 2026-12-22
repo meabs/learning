@@ -6,30 +6,81 @@ const nextUp = () => COURSE.find(m => !done(m));
 const cards = () => COURSE.flatMap(m => m.cards.map((c, i) => ({ key: `c_${m.id}_${i}`, q: c[0], a: c[1], m })));
 // Cards join the deck once their month is passed. Saved as [box, day due].
 const due = () => cards().filter(c => { const s = Store.get(c.key); return s ? s[1] <= Date.now() : done(c.m); });
-const LT = COURSE.flatMap(m => m.sections.map(s => [s.lab, m.id]));
+const labsOf = m => [...m.sections, ...m.focus.filter(f => f.lab)], LT = COURSE.flatMap(m => labsOf(m).map(s => [s.lab, m.id]));
+// The chosen level decides where a month opens. The place last read is saved as {m: month, s: section}.
+const LEVELS = { ideas: ["The ideas", "p-ideas"], technical: ["The technical layer", "p-tech"], expert: ["Level 400", "p-adv"] };
+const level = () => LEVELS[Store.get("level")] ? Store.get("level") : "ideas";
+const NAMES = m => [["p-ideas", "Labs"], ...(m.focus.length ? [["p-focus", "In focus"]] : []), ["p-depth", "More depth"], ["p-tech", "Technical layer"], ["p-adv", "Level 400"], ["p-plan", "Four-week plan"], ["p-check", "Check"], ["p-judge", "Judgement call"], ["p-explain", "Explain it back"]];
+const time = (m, id) => `<p class="note tm">About ${long(Times[id](m))}</p>`;
 const thisMonth = () => new Date().getFullYear() === YEAR ? COURSE[new Date().getMonth()] : null;
 const link = s => `<li><a href="${s[1]}">${s[0]}</a>${s[2] ? ". " + s[2] + "." : ""}</li>`;
 
 function nav() {
   const here = location.hash.slice(1), n = due().length, cur = id => here === id ? ' aria-current="page"' : "";
-  $("nav").innerHTML = COURSE.map(m => `<a class="j" href="#${m.id}" aria-label="${m.month}, ${m.title}${done(m) ? ", passed" : ""}"${cur(m.id)}><span class="patch${done(m) ? " done" : ""}">${m.n}</span></a>`).join("") + `<a href="#progress"${cur("progress")}>Progress</a><a href="#recall"${cur("recall")}>Recall${n ? ` (${n})` : ""}</a><a href="#glossary"${cur("glossary")}>Glossary</a>`;
+  $("nav").innerHTML = COURSE.map(m => `<a class="j" href="#${m.id}" data-tip="${m.month}: ${m.title}" aria-label="${m.month}, ${m.title}${done(m) ? ", passed" : ""}"${cur(m.id)}><span class="patch${done(m) ? " done" : ""}">${m.n}</span></a>`).join("") + `<a href="#project"${cur("project")}>Project</a><a href="#progress"${cur("progress")}>Progress</a><a href="#recall"${cur("recall")}>Recall${n ? ` (${n})` : ""}</a><a class="gl" href="#glossary"${cur("glossary")}>Glossary</a>`;
 }
 
 function home() {
-  const up = nextUp(), passed = COURSE.filter(done).length, now = thisMonth();
+  const up = nextUp(), passed = COURSE.filter(done).length, now = thisMonth(), last = Store.get("last"), at = last && COURSE.find(m => m.id === last.m), sec = at && NAMES(at).find(x => x[0] === last.s);
   main.innerHTML = `<section class="hero"><div class="wrap"><div><h1 tabindex="-1">Learn how AI really works, one month at a time</h1>
-    <p>Twelve months and ${LT.length} hands-on labs, from the first neuron to a system you'd trust in front of real people. Free, with nothing to install and no account.</p>
-    <div class="go"><a class="btn pri" href="#${up ? up.id : "recall"}">${!up ? "Go to recall" : passed ? `Continue with ${up.month}` : "Start with January"}</a>${now && now !== up ? `<a class="btn" href="#${now.id}">Go to ${now.month}</a>` : ""}</div></div>
+    <p>A free, independent, hands-on course for technology professionals who want to understand, engineer and trust AI systems. Twelve months, ${LT.length} labs, and no account.</p>
+    <div class="go">${at ? `<a class="btn pri" href="#${at.id}/${sec ? sec[0] : "p-ideas"}" id="resume">Resume ${at.month}${sec ? ": " + sec[1].toLowerCase().replace("level", "Level") : ""}</a>` : ""}${at && up === at ? "" : `<a class="btn${at ? "" : " pri"}" href="#${up ? up.id : "recall"}">${!up ? "Go to recall" : passed ? `Continue with ${up.month}` : "Start with January"}</a>`}${now && now !== up && now !== at ? `<a class="btn" href="#${now.id}">Go to ${now.month}</a>` : ""}</div></div>
     <nav class="sign" aria-label="Course route"><p class="end">December</p><svg class="tip" viewBox="0 0 46 30" aria-hidden="true"><path d="M23 0L46 30H0z" fill="#fff"/></svg>
     <ol class="route">${COURSE.map(m => `<li><svg viewBox="0 0 44 46" aria-hidden="true"><path d="M0 40L22 8H44" fill="none" stroke="#fff" stroke-width="10"/></svg><a href="#${m.id}"><span class="patch${done(m) ? " done" : ""}">${m.n}</span><span>${m.title}${done(m) ? '<span class="skip">, passed</span>' : ""}</span></a></li>`).join("")}</ol></nav></div></section>
-    <section class="home2 wrap"><h2>Choose how far to go</h2><div class="two2 three"><div><h3>The ideas</h3><p>Plain English and labs you can play with. You need no background, and you could stop here and still hold your own in most conversations about AI.</p></div><div><h3>The technical layer</h3><p>The maths, a short program with its real output, the papers behind it and the questions nobody has settled. It's written for someone starting a technical job at an AI company.</p></div><div><h3>Level 400, if you want it</h3><p>Derivations, expert methods, a harder program and problems to work out, with every answer checked. It's optional and never holds up your progress.</p></div></div></section>
+    <section class="home2 wrap" id="levels"><h2>Choose how far to go</h2><div class="two2 three">
+      <div><h3>The ideas</h3><p>Plain English and labs you can play with. You need no background, and you could stop here and still hold your own in most conversations about AI.</p><button type="button" data-lv="ideas"></button></div>
+      <div><h3>The technical layer</h3><p>The maths, a short program with its real output, the papers behind it and the questions nobody has settled. It's written for someone starting a technical job at an AI company.</p><button type="button" data-lv="technical"></button></div>
+      <div><h3>Level 400, if you want it</h3><p>Derivations, expert methods, a harder program and problems to work out, with every answer checked. It's optional and never holds up your progress.</p><button type="button" data-lv="expert"></button></div></div><p class="note" id="lvn" role="status" style="margin-top:16px"></p></section>
     <section class="home2 wrap"><h2>How a month works</h2><ol class="steps">
       <li><h3>Week 1: work the labs</h3><p>Predict what will happen, change something, then look.</p></li>
       <li><h3>Weeks 2 and 3: go deeper and build</h3><p>Read, run the program, and try the idea on something real.</p></li>
-      <li><h3>Week 4: prove it to yourself</h3><p>Pass the check, then explain the idea back from memory.</p></li>
-      <li><h3>Afterwards: keep it</h3><p>Recall cards return after 1, 3, 7, 21 and 60 days.</p></li></ol><p class="note" style="margin-top:20px">Allow three or four hours a week. You can start in any month, and each one says what it builds on. Track it all on the <a href="#progress">progress page</a>.</p></section>
-    <section class="home2 wrap"><h2>Go straight to a lab</h2><div class="labs">${COURSE.map(m => `<div><h3><span class="patch${done(m) ? " done" : ""}">${m.n}</span>${m.title}</h3><ul>${m.sections.map(s => `<li><a href="#lab-${s.lab}">${s.lt}</a></li>`).join("")}</ul></div>`).join("")}</div></section>`;
+      <li><h3>Week 4: prove it to yourself</h3><p>Pass the check, make the judgement call, then explain the idea from memory.</p></li>
+      <li><h3>Afterwards: keep it</h3><p>Recall cards return after 1, 3, 7, 21 and 60 days.</p></li></ol></section>
+    <section class="home2 wrap"><h2>A pace you can keep</h2><div class="two2 three"><div class="pace"><b>2 hours</b><p>a week for the core: labs, reading, the check and your recall cards.</p></div><div class="pace"><b>1 hour</b><p>a week for practice: the program, a real task, or the <a href="#project">year-long project</a>.</p></div><div class="pace"><b>1 to 2 hours</b><p>a week for Level 400, only if you want it.</p></div></div>
+      <p style="margin-top:22px;max-width:66ch">That is 48 weeks of work. The other four are free, one at the end of each quarter, to catch up or rest. You can start in any month, and each one says what it builds on. Track it all on the <a href="#progress">progress page</a>.</p></section>
+    <section class="home2 wrap"><h2>Build something as you go</h2><p style="max-width:66ch">The optional project grows one assistant from January's bare model to December's release decision. You get a starter pack with a messy handbook, test questions and a pretend booking system.</p><div class="row" style="margin-top:18px"><a class="btn" href="#project">See the project</a></div></section>
+    <section class="home2 wrap"><h2>Go straight to a lab</h2><div class="labs">${COURSE.map(m => `<div><h3><span class="patch${done(m) ? " done" : ""}">${m.n}</span>${m.title}</h3><ul>${labsOf(m).map(s => `<li><a href="#lab-${s.lab}">${s.lt}</a></li>`).join("")}</ul></div>`).join("")}</div></section>`;
+  levels();
 }
+// Buttons that choose a level, on the home page and at the top of each month.
+function levels(go) {
+  const show = () => { main.querySelectorAll("[data-lv]").forEach(b => { const on = b.dataset.lv === level(); b.setAttribute("aria-pressed", on); if (!go) b.textContent = on ? "Chosen" : "Choose this"; if (!go) b.setAttribute("aria-label", `${on ? "Chosen" : "Choose"}: ${LEVELS[b.dataset.lv][0]}`); }); if (!go) $("lvn").textContent = `Months open at ${LEVELS[level()][0].replace("The", "the")}${level() === "ideas" ? ", which is where each one starts" : ". The earlier sections are still there above it"}. Change it whenever you like.`; };
+  main.querySelectorAll("[data-lv]").forEach(b => b.onclick = () => { Store.put("level", b.dataset.lv); show(); if (go) jumpTo(LEVELS[level()][1]); }); show();
+}
+const jumpTo = id => { if (id === "p-adv") $("adv").open = true; $(id).scrollIntoView(); };
+const mix = (n, seed) => [...Array(n).keys()].sort((a, b) => (a * 7 + seed * 5) % 11 - (b * 7 + seed * 5) % 11);
+
+// One open decision a month: choose, say what evidence you'd want, justify it, then compare. Saved as j_<month> and jw_<month>.
+function judgement(m) {
+  const J = m.judge, box = $("jb"), O = mix(4, m.n), E = mix(6, m.n + 3), jw = "jw_" + m.id;
+  const form = () => {
+    const was = Store.get("j_" + m.id) || {};
+    box.innerHTML = `<fieldset><legend>${J.q}</legend>${O.map(i => `<label class="ck"><input type="radio" name="jo" value="${i}"${was.o === i ? " checked" : ""}><span>${J.o[i][0]}</span></label>`).join("")}</fieldset>
+      <fieldset><legend>Tick the three pieces of missing evidence most likely to change that decision</legend>${E.map(i => check("je" + i, J.e[i][0], (was.e || []).includes(i))).join("")}</fieldset>
+      <div class="fl"><label for="jw">Justify it in two or three sentences</label><textarea id="jw" rows="4"></textarea></div>
+      <div class="row"><button type="button" class="pri" id="jg">Compare my decision</button></div><p class="say bad" id="js" role="status"></p>`;
+    $("jw").value = Store.get(jw, ""); $("jw").oninput = () => Store.put(jw, $("jw").value);
+    $("jg").onclick = () => {
+      const o = box.querySelector("[name=jo]:checked"), e = E.filter(i => $("je" + i).checked), say = t => { $("js").textContent = t; };
+      if (!o) return say("Choose one of the four decisions first."); if (e.length !== 3) return say(`Tick exactly three. You have ${e.length}.`); if ($("jw").value.trim().length < 40) return say("Write a sentence or two first. The reason matters more than the choice.");
+      Store.put("j_" + m.id, { o: +o.value, e }); result(); $("jr").focus();
+    };
+  };
+  const result = () => {
+    const was = Store.get("j_" + m.id), s = J.o[was.o][1], hit = was.e.filter(i => J.e[i][1]).length;
+    box.innerHTML = `<h3 id="jr" tabindex="-1">${s === 2 ? "That's the strongest of the four" : s ? "That's defensible" : "That one is hard to defend"}</h3><p>You found ${hit} of the 3 pieces of evidence that matter most.</p>
+      <ul class="set jl">${[...O].sort((a, b) => J.o[b][1] - J.o[a][1]).map(i => `<li><span><b>${J.o[i][0]}</b>${i === was.o ? ' <mark>your choice</mark>' : ""}<br>${J.o[i][2]}</span><b class="${["bad", "", "ok"][J.o[i][1]]}">${["weak", "defensible", "strongest"][J.o[i][1]]}</b></li>`).join("")}</ul>
+      <h3>Evidence that could change the decision</h3><ul class="src">${J.e.map((x, i) => x[1] ? `<li>${x[0]}${was.e.includes(i) ? ". You ticked this." : ". You missed this."}</li>` : "").join("")}</ul>
+      <h3>What you wrote</h3><p class="ans">${esc(Store.get(jw, ""))}</p><p class="note">People who know the subject can disagree here. If your reason beats ours, keep it.</p>
+      <div class="row"><button type="button" id="ja">Change my answer</button><button type="button" id="jc">Copy a marking prompt</button></div>`;
+    $("ja").onclick = () => { form(); box.querySelector("input").focus(); };
+    $("jc").onclick = e => copy(`Challenge my decision. Be direct and don't flatter me.\n\nSituation: ${J.s}\n\nQuestion: ${J.q}\n\nI chose: ${J.o[was.o][0]}\n\nMy reasons:\n${Store.get(jw, "")}\n\nEvidence I'd want: ${was.e.map(i => J.e[i][0]).join("; ")}\n\nIn under 150 words, give the strongest argument against me, name an assumption I haven't stated, and say what result would prove me wrong.`, e.currentTarget);
+  };
+  Store.get("j_" + m.id) ? result() : form();
+}
+
+const cells = t => `<table class="tb"><thead><tr>${t[0].map(c => `<th scope="col">${c}</th>`).join("")}</tr></thead><tbody>${t.slice(1).map(r => `<tr>${r.map((c, i) => `<td data-l="${t[0][i]}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+const labBox = s => `<div class="lab" id="lab-${s.lab}"><h3>${s.lt}</h3><p class="try">${s.tr}</p><div class="box"></div></div>`;
 
 // The optional section. Answers are saved as a_<month>_<n> and never affect whether a month is passed.
 function advanced(m, program) {
@@ -51,30 +102,35 @@ function advanced(m, program) {
 }
 
 function lesson(m) {
-  const nx = COURSE[m.n], pv = COURSE[m.n - 2], jump = [["p-ideas", "Labs"], ["p-depth", "More depth"], ["p-tech", "Technical layer"], ["p-adv", "Level 400"], ["p-plan", "Four-week plan"], ["p-check", "Check"], ["p-explain", "Explain it back"]];
+  const nx = COURSE[m.n], pv = COURSE[m.n - 2], jump = NAMES(m), core = ["p-ideas", "p-focus", "p-depth", "p-check", "p-judge", "p-explain"].reduce((a, k) => a + (k === "p-focus" && !m.focus.length ? 0 : Times[k](m)), 0);
   main.innerHTML = `<section class="jh"><div class="wrap"><div class="row" style="flex-wrap:nowrap"><span class="patch${done(m) ? " done" : ""}" id="jp" aria-hidden="true">${m.n}</span><h1 tabindex="-1">${m.title}</h1></div><p>${m.lead}</p>
-      <div class="outs"><div><h2>By the end you can</h2><ul>${m.can.map(c => `<li>${c}</li>`).join("")}</ul></div><div><h2>What it builds on</h2><p>${m.need}</p></div></div></div></section>
+      <div class="outs"><div><h2>By the end you can</h2><ul>${m.can.map(c => `<li>${c}</li>`).join("")}</ul></div><div><h2>What it builds on</h2><p>${m.need}</p></div></div>
+      <div class="lvl"><p>On this page: ${long(core)} of core reading and labs, ${long(Times["p-tech"](m))} for the technical layer and ${long(Times["p-adv"](m))} for Level 400.</p><div class="row" role="group" aria-label="Open months at"><span>Open months at</span>${Object.entries(LEVELS).map(([k, v]) => `<button type="button" data-lv="${k}">${v[0]}</button>`).join("")}</div></div></div></section>
     <div class="jump"><div class="wrap scroll">${jump.map(j => `<button type="button" data-to="${j[0]}">${j[1]}</button>`).join("")}</div></div>
-    <div class="wrap" id="p-ideas">${m.sections.map(s => `<section class="les${s.wide ? " wide" : ""}"><div class="txt"><h2>${s.h}</h2>${s.p}</div><div class="lab" id="lab-${s.lab}"><h3>${s.lt}</h3><p class="try">${s.tr}</p><div class="box"></div></div></section>`).join("")}</div>
-    <section class="band" id="p-depth"><div class="wrap check"><h2>More depth</h2><div class="cols">${m.more.map(d => `<div><h3>${d[0]}</h3><p>${d[1]}</p></div>`).join("")}</div></div></section>
-    <section class="wrap check" id="p-tech"><h2>The technical layer</h2><div class="cols">${m.maths.map(d => `<div class="mth"><h3>${d[0]}</h3>${d[1]}</div>`).join("")}</div>
+    <div class="wrap" id="p-ideas"><div class="tmw">${time(m, "p-ideas")}</div>${m.sections.map(s => `<section class="les${s.wide ? " wide" : ""}"><div class="txt"><h2>${s.h}</h2>${s.p}</div>${labBox(s)}</section>`).join("")}</div>
+    ${m.focus.length ? `<section class="wrap foc" id="p-focus"><div class="tmw">${time(m, "p-focus")}</div>${m.focus.map(f => `<div class="fx${f.lab && f.t ? "" : " one"}"><div class="txt"><h2>${f.h}</h2>${f.p}</div>${f.t ? cells(f.t) : ""}${f.lab && !f.t ? labBox(f) : ""}<div class="txt aft">${f.after}${f.src ? `<ul class="src">${f.src.map(link).join("")}</ul>` : ""}</div>${f.lab && f.t ? labBox(f) : ""}</div>`).join("")}</section>` : ""}
+    <section class="band" id="p-depth"><div class="wrap check"><h2>More depth</h2>${time(m, "p-depth")}<div class="cols">${m.more.map(d => `<div><h3>${d[0]}</h3><p>${d[1]}</p></div>`).join("")}</div></div></section>
+    <section class="wrap check" id="p-tech"><h2>The technical layer</h2>${time(m, "p-tech")}<div class="cols">${m.maths.map(d => `<div class="mth"><h3>${d[0]}</h3>${d[1]}</div>`).join("")}</div>
       <div class="prog"><div><h3>Run it yourself</h3><p>${m.code[1]}</p><p class="note">Python 3${m.id === "transformer" ? " with numpy" : ", with no extra packages"}. <a href="code/${m.code[0]}.py">Open ${m.code[0]}.py</a></p><div class="row"><button type="button" id="ccp">Copy the program</button></div></div><div><pre tabindex="0" aria-label="Program"><code id="cd">Loading the program.</code></pre><h3>What it prints</h3><pre tabindex="0" aria-label="Output"><code id="co"></code></pre></div></div>
       <div class="cols"><div><h3>Papers and primary sources</h3><ul class="src">${m.papers.map(link).join("")}</ul></div><div><h3>Still being argued about</h3><ul class="src">${m.open.map(o => `<li>${o}</li>`).join("")}</ul></div></div></section>
-    <section class="wrap check adv" id="p-adv"><details id="adv"><summary><span><b>Level 400</b><span class="note">Optional, for experts. It doesn't count towards passing the month.</span></span></summary>
+    <section class="wrap check adv" id="p-adv"><details id="adv"><summary><span><b>Level 400</b><span class="note">Optional, for experts. It doesn't count towards passing the month. About ${long(Times["p-adv"](m))}.</span></span></summary>
       <p class="pre">You'll need: ${m.adv.need}</p><div class="cols">${m.adv.topics.map(d => `<div class="mth"><h3>${d[0]}</h3>${d[1]}</div>`).join("")}</div>
       <div class="prog"><div><h3>Run it yourself</h3><p>${m.adv.code[1]}</p><p class="note">Python 3${m.adv.code[2] ? " with " + m.adv.code[2] : ", with no extra packages"}. <a href="code/advanced/${m.adv.code[0]}.py">Open ${m.adv.code[0]}.py</a></p><div class="row"><button type="button" id="acp">Copy the program</button></div></div><div><pre tabindex="0" aria-label="Advanced program"><code id="ad">Loading the program.</code></pre><h3>What it prints</h3><pre tabindex="0" aria-label="Advanced program output"><code id="ao"></code></pre></div></div>
       <h3 class="ah">Work it out</h3><p class="note" id="as" role="status"></p>${m.adv.probs.map((p, i) => `<form class="pb" data-p="${i}"><p id="pq${i}">${p[0]}</p><div class="row"><input type="text" inputmode="decimal" autocomplete="off" id="pi${i}" aria-label="Your answer to problem ${i + 1}" aria-describedby="pq${i}">${p[3] ? `<span class="un">${p[3]}</span>` : ""}<button type="submit">Check</button><button type="button" data-w="${i}">Show the working</button></div><p class="say" role="status"></p><div class="ans" hidden>${p[4]}</div></form>`).join("")}
       <h3 class="ah">Design brief</h3><p>${m.adv.brief[0]}</p><details class="pts"><summary>What a strong answer covers</summary><ul>${m.adv.brief[1].map(x => `<li>${x}</li>`).join("")}</ul></details>
       <h3 class="ah">Papers</h3><ul class="src">${m.adv.papers.map(p => link([p[0], A + p[1]])).join("")}</ul></details></section>
-    <section class="band" id="p-plan"><div class="wrap check"><h2>Your four weeks</h2><div class="parts four">${m.weeks.map((w, i) => check(`it_${m.id}_${i}`, `<b>Week ${i + 1}</b><br>${w}`, Store.get(`it_${m.id}_${i}`, false))).join("")}</div></div></section>
-    <section class="wrap check" id="p-check"><h2>Check yourself</h2><p id="qstat" role="status"></p>${m.quiz.map((q, i) => `<div class="q"><h3>${q.q}</h3><div id="q${i}"></div></div>`).join("")}</section>
-    <section class="band" id="p-explain"><div class="wrap check"><h2>Explain it back</h2><div class="explain"><p><label for="ex">${m.explain.ask}</label></p><textarea id="ex" rows="7"></textarea>
+    <section class="band" id="p-plan"><div class="wrap check"><h2>Your four weeks</h2><div class="parts four">${m.weeks.map((w, i) => check(`it_${m.id}_${i}`, `<b>Week ${i + 1}</b><br>${w}`, Store.get(`it_${m.id}_${i}`, false))).join("")}</div>
+      <p style="max-width:72ch">Plan on two hours a week for this page and your recall cards, and one for practice. ${m.n % 3 ? "" : `<b>After ${m.month}, take a catch-up week.</b> Nothing new is planned for it, so finish what slipped or rest.`}</p><p style="max-width:72ch">Building <a href="#project/pj-${m.id}">the year-long project</a>? This month: ${m.project[0].charAt(0).toLowerCase() + m.project[0].slice(1)}.</p></div></section>
+    <section class="wrap check" id="p-check"><h2>Check yourself</h2>${time(m, "p-check")}<p id="qstat" role="status"></p>${m.quiz.map((q, i) => `<div class="q"><h3>${q.q}</h3><div id="q${i}"></div></div>`).join("")}</section>
+    <section class="band" id="p-judge"><div class="wrap check"><h2>Judgement call</h2>${time(m, "p-judge")}<p class="case">${m.judge.s}</p><p class="note">There is no single right answer, and it doesn't count towards passing the month.</p><div id="jb" class="jud"></div></div></section>
+    <section id="p-explain"><div class="wrap check"><h2>Explain it back</h2>${time(m, "p-explain")}<div class="explain"><p><label for="ex">${m.explain.ask}</label></p><textarea id="ex" rows="7"></textarea>
       <div class="row"><button type="button" class="pri" id="cmp">Compare with the key points</button><button type="button" id="ask">Copy a marking prompt</button></div><div id="pts" role="status"></div><p class="note">The marking prompt works in any AI assistant. It contains your answer and the key points.</p></div></div></section>
-    <section class="wrap check"><h2>Start here for more</h2><ul class="src">${m.src.map(link).join("")}</ul></section>
+    <section class="band"><div class="wrap check"><h2>Start here for more</h2><ul class="src">${m.src.map(link).join("")}</ul><h3>Take it with you</h3><p style="max-width:66ch">The notes hold this month's text, words, recall questions and sources, along with anything you've written here.</p><div class="row"><button type="button" id="dn">Download ${m.month}'s study notes</button></div></div></section>
     <section class="next"><div class="wrap">${pv ? `<a class="btn" href="#${pv.id}">Back to ${pv.month}</a>` : `<a class="btn" href="#map">Back to the map</a>`}<a class="btn pri" href="#${nx ? nx.id : "recall"}">${nx ? `${nx.month}: ${nx.title}` : "Go to recall"}</a></div></section>`;
   // One broken lab must not take the lesson down with it.
-  m.sections.forEach(s => { const b = main.querySelector(`#lab-${s.lab} .box`); try { Labs[s.lab](b); } catch (e) { console.error(s.lab, e); b.textContent = "This lab didn't load. Refresh the page to try again."; } });
-  main.querySelectorAll("[data-to]").forEach(b => b.onclick = () => { if (b.dataset.to === "p-adv") $("adv").open = true; $(b.dataset.to).scrollIntoView(); });
+  labsOf(m).forEach(s => { const b = main.querySelector(`#lab-${s.lab} .box`); try { Labs[s.lab](b); } catch (e) { console.error(s.lab, e); b.textContent = "This lab didn't load. Refresh the page to try again."; } });
+  main.querySelectorAll("[data-to]").forEach(b => b.onclick = () => jumpTo(b.dataset.to));
+  levels(true); judgement(m); $("dn").onclick = () => save(`${m.n}-${m.id}-notes.md`, notes(m));
   main.querySelectorAll("[id^=it_]").forEach(c => c.onchange = () => Store.put(c.id, c.checked));
   const program = (file, code, out) => { const get = x => fetch(`code/${file}.${x}`).then(r => r.ok ? r.text() : Promise.reject(r.status)); Promise.all([get("py"), get("txt")]).then(([p, o]) => { if (page === m.id) { $(code).textContent = p; $(out).textContent = o; } }, () => { if (page === m.id) $(code).textContent = "The program didn't load. Use the link to open it."; }); };
   program(m.code[0], "cd", "co"); advanced(m, program);
@@ -115,15 +171,23 @@ function glossary() {
 }
 
 let page = null;
-const PAGES = { recall, glossary, progress: () => trackerPage(main, done), map: home };
+const PAGES = { recall, glossary, project: () => projectPage(main), progress: () => trackerPage(main, done), map: home };
 function route(e) {
-  const h = location.hash.slice(1), lab = h.startsWith("lab-") && LT.find(l => l[0] === h.slice(4)), m = COURSE.find(x => x.id === (lab ? lab[1] : h)), want = m ? m.id : PAGES[h] ? h : "map";
+  const [h, sub] = location.hash.slice(1).split("/"), lab = h.startsWith("lab-") && LT.find(l => l[0] === h.slice(4)), m = COURSE.find(x => x.id === (lab ? lab[1] : h)), want = m ? m.id : PAGES[h] ? h : "map";
   if (want !== page || !m) { page = want; m ? lesson(m) : PAGES[want](); }
   nav();
   document.title = (m ? m.title + ", " : want === "map" ? "" : main.querySelector("h1").textContent + ", ") + "A year of AI";
-  if (lab) { const go = () => $(h).scrollIntoView(); go(); requestAnimationFrame(go); }
+  const to = lab ? h : sub && /^p[-j]/.test(sub) && $(sub) ? sub : m && level() !== "ideas" ? LEVELS[level()][1] : null;
+  if (to && to !== "p-ideas") { const go = () => jumpTo(to); go(); requestAnimationFrame(go); if (e) { const t = $(to).querySelector("h1,h2,h3,summary"); if (t.tagName !== "SUMMARY") t.tabIndex = -1; t.focus({ preventScroll: true }); } }
   else if (e) { scrollTo(0, 0); main.querySelector("h1").focus({ preventScroll: true }); }
+  if (m) place(m);
 }
+// Remembers the section in view, for the Resume button.
+function place(m = COURSE.find(x => x.id === page)) {
+  if (!m) return; let at = "p-ideas"; NAMES(m).forEach(([id]) => { const x = $(id); if (x && x.getBoundingClientRect().top < innerHeight * .4) at = id; });
+  const was = Store.get("last"); if (!was || was.m !== m.id || was.s !== at) Store.put("last", { m: m.id, s: at });
+}
+let wait; addEventListener("scroll", () => { clearTimeout(wait); wait = setTimeout(place, 250); }, { passive: true });
 $("skip").onclick = e => { e.preventDefault(); main.focus(); };
 addEventListener("hashchange", route);
 route();

@@ -31,7 +31,8 @@ main:focus,h1:focus{outline:0;box-shadow:none}
 .top [aria-current] .patch{outline:3px solid #fff}
 .top [aria-current]:not(.j){text-decoration:underline;text-decoration-thickness:3px}
 .sm{display:none}
-@media(max-width:1060px){.top .j,.lg{display:none}.sm{display:inline}}
+@media(max-width:1180px){.top .j,.lg{display:none!important}.sm{display:inline}}
+@media(max-width:520px){.top .gl{display:none}.top nav a{padding-inline:6px}}
 
 /* The sign */
 .hero{background:var(--blue);color:#fff;padding-block:clamp(20px,3vw,44px) clamp(32px,4vw,56px)}
@@ -214,3 +215,26 @@ mark{background:var(--yellow);color:#000;padding:1px 2px}
 .pb{padding-block:20px;border-bottom:1px solid var(--line)}.pb p{max-width:66ch}.pb .row{margin-top:12px;align-items:center}.pb input{width:150px}.pb .un{font-weight:600}.pb .say:empty{display:none}.pb .ans{margin-top:12px;max-width:72ch}
 .pts{margin-top:12px}.pts summary{cursor:pointer;font-weight:800;padding-block:8px}.pts ul{margin-top:4px;max-width:66ch}.adv .src{margin-bottom:28px}
 @media(min-width:1000px){.two2.three{grid-template-columns:repeat(3,1fr)}}
+
+/* Month names on the numbers, and the light or dark button */
+.top .j{position:relative}.top .j::after{content:attr(data-tip);position:absolute;top:100%;left:50%;transform:translateX(-50%);background:#000;color:#fff;font-size:15px;line-height:1.2;padding:9px 12px 7px;border-radius:6px;white-space:nowrap;z-index:9;visibility:hidden;pointer-events:none}
+.top .j:hover::after,.top .j:focus-visible::after{visibility:visible}
+#dark{min-height:44px;width:40px;padding:0;border:0;background:none;color:#fff;border-radius:50%;flex:none}#dark svg{width:22px;height:22px}#dark:hover{background:#ffffff2b}
+.foot .wrap{display:grid;gap:14px 32px}.foot nav{display:flex;flex-wrap:wrap;gap:0 20px;align-items:center}.foot nav a,.foot nav label{display:inline-flex;align-items:center;min-height:44px;gap:10px}.foot select{width:auto;min-height:44px}
+/* Study times and level choice */
+.check>h2+.tm,.wrap>h2+.tm{margin-top:6px}.tmw{padding-top:clamp(20px,2.6vw,36px)}.tmw+.les{padding-top:14px}
+.lvl{margin-top:24px;padding-top:18px;border-top:3px solid #fff}.jh .lvl p{font-size:17px;margin:0 0 12px;max-width:none}.lvl .row{align-items:center}.lvl button{color:#fff;border-color:#fff}.lvl button:hover{background:#ffffff2b}.lvl button[aria-pressed=true]{background:#fff;color:var(--blue)}
+[data-lv]{margin-top:16px}.lvl [data-lv]{margin:0}.pace b{font-size:clamp(28px,3vw,38px);line-height:1.1}
+/* Subjects in focus */
+.foc{padding-bottom:clamp(32px,4.4vw,64px)}.fx{display:grid;gap:22px;padding-top:14px}.fx+.fx{margin-top:clamp(32px,4.4vw,56px);padding-top:clamp(32px,4.4vw,56px);border-top:2px solid var(--line)}
+.fx .txt{max-width:66ch}.fx .txt>*+*{margin-top:14px}.fx pre{background:var(--panel)}
+@media(min-width:1000px){.fx{grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:26px 48px;grid-template-rows:auto 1fr}.fx.one>.tb,.fx.one>.lab{grid-row:1/3;grid-column:2}}
+.tb{border-collapse:collapse;width:100%;font-size:16px;line-height:1.4;align-self:start}.tb th,.tb td{text-align:left;vertical-align:top;padding:11px 16px 11px 0;border-bottom:1px solid var(--line)}.tb th{font-weight:800;border-bottom:3px solid var(--ink)}.tb td:first-child{font-weight:600}
+@media(max-width:640px){.tb thead{position:absolute;left:-999px}.tb,.tb tbody,.tb tr,.tb td{display:block}.tb tr{border-bottom:2px solid var(--line);padding-block:10px}.tb td{border:0;padding:3px 0}.tb td:first-child{font-weight:800;font-size:18px}.tb td:not(:first-child)::before{content:attr(data-l) ": ";font-weight:600;color:var(--soft)}}
+/* Judgement calls and the project */
+.jud{display:grid;gap:22px;max-width:80ch}.jud legend{font-size:19px;font-weight:800}.jud input[type=radio]{width:22px;height:22px;flex:none;margin:0;accent-color:var(--link)}.jud .ans{background:var(--card)}.jud #js:empty{display:none}.jl li{padding-block:14px}.jl li span b{white-space:normal}
+.mile{display:grid;gap:18px 48px;padding-block:28px;border-bottom:1px solid var(--line);scroll-margin-top:16px}.mile:last-child{border:0;padding-bottom:0}.mile h3{display:flex;gap:12px;align-items:center;font-size:22px}.mile p{margin-top:10px;max-width:60ch}.mile h4{margin:0;font-size:17px}.mile ul{padding-left:20px;margin:6px 0 14px}
+@media(min-width:900px){.mile{grid-template-columns:1fr 1fr}}
+/* Pages that can be read without scripts */
+.doc{max-width:80ch}.doc>*+*{margin-top:16px}.doc h2{margin-top:44px}.doc h3{margin-top:28px}.doc ul{padding-left:22px}
+@media print{.top,.foot,.jump,.next,.row,.lvl{display:none!important}}

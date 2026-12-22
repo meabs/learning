@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://meabs.github.io/learning/</loc></url>
+  <url><loc>https://meabs.github.io/learning/read/</loc></url>
+  <url><loc>https://meabs.github.io/learning/read/models.html</loc></url>
+  <url><loc>https://meabs.github.io/learning/read/transformer.html</loc></url>
+  <url><loc>https://meabs.github.io/learning/read/context.html</loc></url>
+  <url><loc>https://meabs.github.io/learning/read/harness.html</loc></url>
+  <url><loc>https://meabs.github.io/learning/read/evals.html</loc></url>
+  <url><loc>https://meabs.github.io/learning/read/graphs.html</loc></url>
+  <url><loc>https://meabs.github.io/learning/read/voice.html</loc></url>
+  <url><loc>https://meabs.github.io/learning/read/attacks.html</loc></url>
+  <url><loc>https://meabs.github.io/learning/read/guardrails.html</loc></url>
+  <url><loc>https://meabs.github.io/learning/read/rules.html</loc></url>
+  <url><loc>https://meabs.github.io/learning/read/production.html</loc></url>
+  <url><loc>https://meabs.github.io/learning/read/together.html</loc></url>
+</urlset>

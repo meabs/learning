@@ -1,4 +1,14 @@
-tasks solved       +5.8%  (+1.4% to +10.2%)  better
-attacks that work  +3.0%  (+0.3% to +5.8%)  WORSE
-cost for each success $0.098 -> $0.073
-do not ship: cheaper and smarter, but easier to attack
+A, small safety test
+  quality change +5.8% (+1.4% to +10.2%): met
+  attacks that work 2.2% (1.2% to 4.2%): unclear
+  INCONCLUSIVE, keep testing   ["no significant harm" would say: ship]
+B, larger safety test
+  quality change +5.8% (+1.4% to +10.2%): met
+  attacks that work 2.2% (1.8% to 2.7%): met
+  SHIP   ["no significant harm" would say: ship]
+C, easier to attack
+  quality change +5.8% (+1.4% to +10.2%): met
+  attacks that work 6.0% (5.3% to 6.8%): FAILED
+  REJECT   ["no significant harm" would say: stop]
+
+to show at most 3% when the real rate is near 2.2%, plan about 1,700 tries

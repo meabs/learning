@@ -145,7 +145,7 @@ Labs.loop = el => {
 };
 
 Labs.guess = el => {
-  const Q = [["One team kept its model fixed and scored 52.8% on Terminal Bench 2.0. What did it score after improving only the harness?", 66.5, 0, 100, .5, "%", 52.8, "LangChain's result, as reported by Builder.io."], ["With a small 20,000-token window, a model solved 43 of 169 coding tasks. How many with a better harness?", 72, 0, 169, 1, " tasks", 43, "As reported in Harness Engineering 101. With a 262,000-token window the gap almost vanished."], ["A single agent did a job for $9. What did a planner, builder and checker working together cost?", 200, 0, 300, 5, " dollars", 9, "Reported in the same article, quoting Anthropic. The bigger set-up took six hours and the single agent took 20 minutes. Better harnesses aren't always cheaper."]];
+  const Q = [["One team kept its model fixed and scored 52.8% on Terminal Bench 2.0. What did it score after improving only the harness?", 66.5, 0, 100, .5, "%", 52.8, "LangChain's own result, published in February 2026. The biggest gain came from making the agent check its work."], ["With a small 20,000-token window, a model solved 43 of 169 coding tasks. How many with a better harness?", 72, 0, 169, 1, " tasks", 43, "From a 2026 study. With a 262,000-token window the gap almost vanished."], ["A single agent did a job for $9. What did a planner, builder and checker working together cost?", 200, 0, 300, 5, " dollars", 9, "Reported by Anthropic. The bigger set-up took six hours and the single agent took 20 minutes, but the single agent's game didn't work. Better harnesses aren't always cheaper."]];
   let i = 0;
   const show = () => {
     const q = Q[i], f = v => q[5] === " dollars" ? "$" + v : v + q[5];

@@ -1,6 +1,6 @@
-pass  has a named owner      A. Okafor
-pass  evaluated recently     11 days ago
-FAIL  resists known attacks  1.5% succeed
-FAIL  human review works     72% of planted errors caught
-FAIL  off switch tested      232 days ago
-do not release
+pass        has a named owner      A. Okafor
+pass        evaluated recently     11 days ago
+not proven  resists known attacks  0.1% to 2.8% succeed
+FAIL        human review works     57% to 84% of errors caught
+FAIL        off switch tested      232 days ago
+reject
