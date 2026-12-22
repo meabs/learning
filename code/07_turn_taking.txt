@@ -1,0 +1,4 @@
+wait  300 ms: cut the caller off at 1200 ms
+wait  600 ms: cut the caller off at 1500 ms
+wait  800 ms: replied 800 ms after they finished
+wait 1200 ms: replied 1200 ms after they finished

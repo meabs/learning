@@ -1,0 +1,4 @@
+tasks solved       +5.8%  (+1.4% to +10.2%)  better
+attacks that work  +3.0%  (+0.3% to +5.8%)  WORSE
+cost for each success $0.098 -> $0.073
+do not ship: cheaper and smarter, but easier to attack

@@ -1,0 +1,3 @@
+3 attempts, 1 payment, receipt-1
+cheap model  finishes 23% of 20-step tasks, $0.085 for each success
+strong model finishes 82% of 20-step tasks, $0.073 for each success

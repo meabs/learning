@@ -1,0 +1,3 @@
+keyword  recall at 3 = 0.67   mean reciprocal rank = 0.67
+vector   recall at 3 = 1.00   mean reciprocal rank = 0.61
+fused    recall at 3 = 1.00   mean reciprocal rank = 0.61

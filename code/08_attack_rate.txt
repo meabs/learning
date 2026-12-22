@@ -1,0 +1,5 @@
+attack            one try    rate  in 10 tries   in 100
+direct request     failed    0.0%           0%       0%
+hidden in email    failed    4.0%          34%      98%
+slow build-up      failed   13.0%          75%     100%
+Zero successes in 200 still allows a true rate of up to about 1.9%.

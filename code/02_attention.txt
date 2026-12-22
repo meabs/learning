@@ -1,0 +1,4 @@
+each row adds up to [1. 1. 1. 1. 1.]
+first token can only see itself: [1. 0. 0. 0. 0.]
+output shape (5, 8)
+GPT-2 small has 124,439,808 weights

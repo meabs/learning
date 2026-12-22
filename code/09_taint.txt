@@ -1,0 +1,3 @@
+report trusted? False
+sent to finance@ourfirm.example
+blocked: recipient 'attacker@evil.example' came from an incoming email

@@ -1,0 +1,7 @@
+names not matched: nobody affected
+names matched:     ['Castle Homes', 'Orchard Care']
+why Orchard Care:
+   Brightwell ships through Hull port [contract-12]
+   Brightwell makes Mk2 pump [catalogue]
+   Mk2 pump part of Mk2 boiler [parts-list]
+   Mk2 boiler sold to Orchard Care [invoice-91]

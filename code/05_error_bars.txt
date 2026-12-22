@@ -1,0 +1,4 @@
+  0 of  20: 0.0% to 16.1%
+ 10 of  50: 11.2% to 33.0%
+ 40 of 200: 15.0% to 26.1%
+gain 5.0%, plus or minus 9.5% unpaired, 3.0% paired
