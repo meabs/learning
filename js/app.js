@@ -1,7 +1,11 @@
 // Pages, progress, explain-it-back, spaced recall and the glossary.
 {
 const $ = id => document.getElementById(id), main = $("main"), GAPS = [1, 3, 7, 21, 60];
-const done = m => m.quiz.every((_, i) => Store.get(`q_${m.id}_${i}`, false));
+// A month is passed with three right answers and an explanation compared with the key points, saved as x_<month>.
+// Months passed under the first rule, on the questions alone, stay passed.
+const RULE = Date.UTC(2026, 11, 22, 22), ENOUGH = 120;
+const right = m => m.quiz.every((_, i) => Store.get(`q_${m.id}_${i}`, false));
+const done = m => right(m) && (Store.get("x_" + m.id, false) || m.quiz.every((_, i) => Store.when(`q_${m.id}_${i}`) < RULE));
 const nextUp = () => COURSE.find(m => !done(m));
 const cards = () => COURSE.flatMap(m => m.cards.map((c, i) => ({ key: `c_${m.id}_${i}`, q: c[0], a: c[1], m })));
 // Cards join the deck once their month is passed. Saved as [box, day due].
@@ -25,12 +29,12 @@ function nav() {
 }
 
 function home() {
-  const up = nextUp(), passed = COURSE.filter(done).length, now = thisMonth(), last = Store.get("last"), at = last && COURSE.find(m => m.id === last.m), sec = at && NAMES(at).find(x => x[0] === last.s), here = at && !done(at) ? at : up;
+  const up = nextUp(), passed = COURSE.filter(done).length, now = thisMonth(), last = Store.get("last"), at = last && COURSE.find(m => m.id === last.m), sec = at && NAMES(at).find(x => x[0] === last.s), open = at && !done(at), next = at && !open && COURSE.slice(at.n).find(m => !done(m)) || up, here = open ? at : next;
   main.innerHTML = `<section class="hero open"><div class="wrap"><div class="say1"><h1 tabindex="-1">Learn how AI really works, one month at a time</h1>
     <div><p>This is my own learning plan for the year, and I'm sharing it. It's a foundations track for people who work in technology: twelve months, ${LT.length} labs and no account.</p>
-    <div class="go">${at ? `<a class="btn pri" href="#${at.id}/${sec ? sec[0] : "p-ideas"}" id="resume">Resume ${at.month}${sec ? ": " + sec[1].toLowerCase().replace("level", "Level") : ""}</a>` : ""}${at && up === at ? "" : `<a class="btn${at ? "" : " pri"}" href="#${up ? up.id : "recall"}">${!up ? "Go to recall" : passed ? `Continue with ${up.month}` : "Start with January"}</a>`}${now && now !== up && now !== at ? `<a class="btn" href="#${now.id}">Go to ${now.month}</a>` : ""}</div></div></div>
+    <div class="go">${open ? `<a class="btn pri" href="#${at.id}/${sec ? sec[0] : "p-walk"}" id="resume">Resume ${at.month}${sec ? ": " + sec[1].toLowerCase().replace("level", "Level") : ""}</a>` : ""}${open && up === at ? "" : `<a class="btn${open ? "" : " pri"}" href="#${next ? next.id : "recall"}">${!next ? "Go to recall" : passed ? `Continue with ${next.month}` : "Start with January"}</a>`}${now && now !== next && now !== at ? `<a class="btn" href="#${now.id}">Go to ${now.month}</a>` : ""}</div></div></div>
     <nav class="trip" aria-label="The twelve months"><ol class="road">${COURSE.map(m => `<li><button type="button" class="jn" data-m="${m.id}" aria-controls="x-${m.id}"><span class="to">${m.title}${done(m) ? '<span class="vh">, passed</span>' : ""}</span><span class="patch${done(m) ? " done" : ""}">${m.n}</span></button>
-      <div class="exit" id="x-${m.id}" hidden><div><h2>${m.month}${done(m) ? ", passed" : m === here && at ? ", where you are" : ""}</h2><p>${m.lead}</p><a class="btn" href="#${m.id}">Open ${m.month}</a></div><div><h3>Labs to try</h3><ul>${labsOf(m).map(s => `<li><a href="#lab-${s.lab}">${s.lt}</a></li>`).join("")}</ul></div></div></li>`).join("")}</ol></nav></div></section>
+      <div class="exit" id="x-${m.id}" hidden><div><h2>${m.month}${done(m) ? ", passed" : m === here && open ? ", where you are" : ""}</h2><p>${m.lead}</p><a class="btn" href="#${m.id}">Open ${m.month}</a></div><div><h3>Labs to try</h3><ul>${labsOf(m).map(s => `<li><a href="#lab-${s.lab}">${s.lt}</a></li>`).join("")}</ul></div></div></li>`).join("")}</ol></nav></div></section>
     <section class="home2 wrap"><h2>What this is, and isn't</h2><div class="two2 three">
       <div><h3>One person's plan</h3><p>I made it to learn from, and I share it as it is. It's free and independent, and there's no certificate at the end.</p></div>
       <div><h3>Broad foundations</h3><p>How models work, how to measure them, and how to build with them, attack them, govern them and run them.</p></div>
@@ -42,21 +46,23 @@ function home() {
     <section class="home2 wrap"><h2>How a month works</h2><ol class="steps wks">
       <li><h3>Week 1: work the labs</h3><p>Predict what will happen, change something, then look.</p></li>
       <li><h3>Weeks 2 and 3: go deeper</h3><p>Read, run the program, and try the idea on something real.</p></li>
-      <li><h3>Week 4: prove it</h3><p>Pass the check, make the judgement call, then explain the idea from memory.</p></li>
+      <li><h3>Week 4: prove it</h3><p>Make the judgement call. Answer the check and explain the idea from memory to pass the month.</p></li>
       <li><h3>Afterwards: keep it</h3><p>Recall cards return after 1, 3, 7, 21 and 60 days.</p></li></ol>
-      <p class="pace">Plan on <b>two hours a week</b> for the core and <b>one for practice</b>. Level 400 takes one or two more, only if you want it. That is 48 weeks of work, and the other four are free, one at the end of each quarter, to catch up or rest. You can start in any month. Track it all on the <a href="#progress">progress page</a>.</p></section>
+      <p class="pace">Set aside <b>3 hours a week</b>. The work adds up to about <b>${long(weekly("total"))}</b> a week on average, and the rest is slack. Level 400 and its papers take about <b>${long(weekly("expert"))} more</b>, only if you want them. These are estimates, and each month shows its own. That is 48 weeks of work, and the other four are free, one at the end of each quarter, to catch up or rest. You can start in any month, and each one says what it builds on. Track it all on the <a href="#progress">progress page</a>.</p></section>
     <section class="band"><div class="wrap build"><div><h2>Build something as you go</h2><p>The optional project grows one assistant from January's bare model to December's release decision. You get a starter pack with a messy handbook, test questions and a pretend booking system.</p></div><a class="btn" href="#project">See the project</a></div></section>`;
   levels();
   // One month is always open. On a narrow screen the months below it move, so the page moves with the one that was tapped.
-  const open = (id, tapped) => { const y = tapped && tapped.getBoundingClientRect().top; main.querySelectorAll(".jn").forEach(b => { const on = b.dataset.m === id; b.setAttribute("aria-expanded", on); $("x-" + b.dataset.m).hidden = !on; }); if (tapped) scrollBy(0, tapped.getBoundingClientRect().top - y); };
-  main.querySelectorAll(".jn").forEach(b => b.onclick = () => open(b.dataset.m, b)); open((here || COURSE[0]).id);
+  const pick = (id, tapped) => { const y = tapped && tapped.getBoundingClientRect().top; main.querySelectorAll(".jn").forEach(b => { const on = b.dataset.m === id; b.setAttribute("aria-expanded", on); $("x-" + b.dataset.m).hidden = !on; }); if (tapped) scrollBy(0, tapped.getBoundingClientRect().top - y); };
+  main.querySelectorAll(".jn").forEach(b => b.onclick = () => pick(b.dataset.m, b)); pick((here || COURSE[0]).id);
 }
 // Buttons that choose a level, on the home page and at the top of each month.
 function levels(go) {
   const show = () => { main.querySelectorAll("[data-lv]").forEach(b => { const on = b.dataset.lv === level(); b.setAttribute("aria-pressed", on); if (!go) b.textContent = on ? "Chosen" : "Choose this"; if (!go) b.setAttribute("aria-label", `${on ? "Chosen" : "Choose"}: ${LEVELS[b.dataset.lv][0]}`); }); if (!go) $("lvn").textContent = `Months open at ${LEVELS[level()][0].replace("The", "the")}${level() === "ideas" ? ", which is where each one starts" : ". The earlier sections are still there above it"}. Change it whenever you like.`; };
   main.querySelectorAll("[data-lv]").forEach(b => b.onclick = () => { Store.put("level", b.dataset.lv); show(); if (go) jumpTo(LEVELS[level()][1]); }); show();
 }
-const jumpTo = id => { if (id === "p-adv") $("adv").open = true; $(id).scrollIntoView(); };
+const jumpTo = id => { const x = $(id), f = x.closest("details.fold") || (x.id !== "p-focus" && x.querySelector("details.fold")); if (id === "p-adv") $("adv").open = true; if (f) f.open = true; menu(false); x.scrollIntoView(); };
+// The list of sections, which drops down from the bar on small screens.
+const menu = on => { const b = $("jbar"); if (b) { b.classList.toggle("open", on); $("jm").setAttribute("aria-expanded", on); } };
 const mix = (n, seed) => [...Array(n).keys()].sort((a, b) => (a * 7 + seed * 5) % 11 - (b * 7 + seed * 5) % 11);
 
 // One open decision a month: choose, say what evidence you'd want, justify it, then compare. Saved as j_<month> and jw_<month>.
@@ -111,14 +117,31 @@ function advanced(m, program) {
 }
 
 // The bars that count down to a motorway exit: one for each question left, then the month's number in yellow.
-const countdown = (left, n) => left ? `<svg viewBox="0 0 64 100"><rect width="64" height="100" rx="9" fill="#0a4fa3"/><rect x="5" y="5" width="54" height="90" rx="5" fill="none" stroke="#fff" stroke-width="3"/>${[...Array(left).keys()].map(i => `<path d="M14 ${72 - i * 23}L50 ${56 - i * 23}V${68 - i * 23}L14 ${84 - i * 23}z" fill="#fff"/>`).join("")}</svg>` : `<span class="patch done">${n}</span>`;
+const countdown = (left, n, passed) => left ? `<svg viewBox="0 0 64 100"><rect width="64" height="100" rx="9" fill="#0a4fa3"/><rect x="5" y="5" width="54" height="90" rx="5" fill="none" stroke="#fff" stroke-width="3"/>${[...Array(left).keys()].map(i => `<path d="M14 ${72 - i * 23}L50 ${56 - i * 23}V${68 - i * 23}L14 ${84 - i * 23}z" fill="#fff"/>`).join("")}</svg>` : `<span class="patch${passed ? " done" : ""}">${n}</span>`;
+// A check question. A wrong answer gives its reason and closes the question. Asking again puts the answers in a new order.
+function question(host, answers, won) {
+  const ask = () => {
+    choice(host, answers, ok => {
+      if (ok) return won();
+      host.querySelectorAll(".opts button").forEach(b => { b.disabled = true; });
+      host.insertAdjacentHTML("beforeend", `<div class="row"><button type="button" class="again">Ask me again</button></div>`);
+      host.querySelector(".again").onclick = () => { ask(); host.querySelector("button").focus(); };
+    });
+  };
+  ask();
+}
+// On a phone, the longer sections fold down to their headings. Following a link to one opens it.
+function fold(el) {
+  const h = el.querySelector("h2"), d = document.createElement("details"), s = document.createElement("summary"), t = h.nextElementSibling, body = document.createElement("div");
+  d.className = "fold"; s.append(h); if (t && t.classList.contains("tm")) s.append(t); body.append(...el.childNodes); d.append(s, body); el.append(d);
+}
 
 function lesson(m) {
-  const nx = COURSE[m.n], pv = COURSE[m.n - 2], jump = NAMES(m), core = ["p-walk", "p-ideas", "p-focus", "p-depth", "p-check", "p-judge", "p-explain"].reduce((a, k) => a + (k === "p-focus" && !m.focus.length ? 0 : Times[k](m)), 0);
+  const nx = COURSE[m.n], pv = COURSE[m.n - 2], jump = NAMES(m), T = month(m), core = T.page;
   main.innerHTML = `<section class="jh"><div class="wrap jm"><div><div class="row"><span class="patch${done(m) ? " done" : ""}" id="jp" aria-hidden="true">${m.n}</span><h1 tabindex="-1">${m.title}</h1></div><p>${m.lead}</p>
       <div class="lvl"><p id="lvq">Open every month at</p><div class="seg" role="group" aria-labelledby="lvq">${[core, Times["p-tech"](m), Times["p-adv"](m)].map((t, i) => { const [k, v] = Object.entries(LEVELS)[i]; return `<button type="button" data-lv="${k}"><span>${v[0]}</span><small>${long(t)}</small></button>`; }).join("")}</div></div></div>
       <div class="outs"><div><h2>By the end you can</h2><ul>${m.can.map(c => `<li>${c}</li>`).join("")}</ul></div><div><h2>What it builds on</h2><p>${m.need}</p></div></div></div></section>
-    <div class="jump"><div class="wrap scroll" id="jump"><button type="button" id="up" aria-label="Back to the top of ${m.month}, ${m.title}"><span class="patch">${m.n}</span></button>${jump.map(j => `<button type="button" data-to="${j[0]}">${j[1]}</button>`).join("")}</div></div>
+    <div class="jump" id="jbar"><div class="wrap jmw"><button type="button" id="jm" aria-expanded="false" aria-controls="jump"><span>On this page</span><b></b></button></div><div class="wrap scroll" id="jump"><button type="button" id="up" aria-label="Back to the top of ${m.month}, ${m.title}"><span class="patch">${m.n}</span><span class="tpt">Top of the page</span></button>${jump.map(j => `<button type="button" data-to="${j[0]}">${j[1]}</button>`).join("")}</div></div>
     <section class="wrap" id="p-walk"><div class="wkh"><h2>Step by step</h2>${time(m, "p-walk")}<p>${m.walk.intro}</p></div><ol class="walk">${m.walk.steps.map((s, i) => `<li><div class="txt"><h3><span>${i + 1}.</span> ${s[0]}</h3><p>${s[1]}</p>${s[4] ? `<p><a href="#lab-${s[4]}">Try it in the lab: ${m.sections.find(x => x.lab === s[4]).lt.replace(/^./, c => c.toLowerCase())}</a></p>` : ""}</div><div class="pic" role="img" aria-label="${s[3].replace(/"/g, "&quot;")}">${s[2]}</div></li>`).join("")}</ol></section>
     <div class="labband"><div class="wrap" id="p-ideas"><h2>Try it yourself</h2><div class="tmw">${time(m, "p-ideas")}</div>${m.sections.map(s => `<section class="les${s.wide ? " wide" : ""}"><div class="txt"><h2>${s.h}</h2>${s.p}</div>${labBox(s)}</section>`).join("")}</div></div>
     ${m.focus.length ? `<section class="wrap foc" id="p-focus"><div class="tmw">${time(m, "p-focus")}</div>${m.focus.map(f => `<div class="fx${f.lab && f.t ? "" : " one"}"><div class="txt"><h2>${f.h}</h2>${f.p}</div>${f.t ? cells(f.t) : ""}${f.lab && !f.t ? labBox(f) : ""}<div class="txt aft">${f.after}${f.src ? `<ul class="src">${f.src.map(link).join("")}</ul>` : ""}</div>${f.lab && f.t ? labBox(f) : ""}</div>`).join("")}</section>` : ""}
@@ -133,30 +156,37 @@ function lesson(m) {
       <h3 class="ah">Design brief</h3><p>${m.adv.brief[0]}</p><details class="pts"><summary>What a strong answer covers</summary><ul>${m.adv.brief[1].map(x => `<li>${x}</li>`).join("")}</ul></details>
       <h3 class="ah">Papers</h3><ul class="src">${m.adv.papers.map(p => link([p[0], A + p[1]])).join("")}</ul></details></section>
     <section class="band" id="p-plan"><div class="wrap check"><h2>Your four weeks</h2><div class="parts four">${m.weeks.map((w, i) => check(`it_${m.id}_${i}`, `<b>Week ${i + 1}</b><br>${w}`, Store.get(`it_${m.id}_${i}`, false))).join("")}</div>
-      <p style="max-width:72ch">Plan on two hours a week for this page and your recall cards, and one for practice. ${m.n % 3 ? "" : `<b>After ${m.month}, take a catch-up week.</b> Nothing new is planned for it, so finish what slipped or rest.`}</p><p style="max-width:72ch">Building <a href="#project/pj-${m.id}">the year-long project</a>? This month: ${m.project[0].charAt(0).toLowerCase() + m.project[0].slice(1)}.</p></div></section>
+      <h3>Where the time goes</h3><table class="tms"><tbody>${T.parts.map(x => `<tr><td>${x[0]}</td><td>${long(x[1])}</td></tr>`).join("")}<tr><td><b>The whole month</b></td><td><b>${long(T.total)}</b></td></tr></tbody></table>
+      <p style="max-width:72ch">That is about ${long(five(T.total / 4))} a week${T.total > 660 ? ", which is the fullest month of the year, so start early or let it run into the free week" : ", so three hours leaves you some slack"}. The rest of the watch and read lists and Level 400 are extra. ${m.n % 3 ? "" : `<b>After ${m.month}, take a catch-up week.</b> Nothing new is planned for it, so finish what slipped or rest.`}</p><p style="max-width:72ch">Building <a href="#project/pj-${m.id}">the year-long project</a>? This month: ${m.project[0].charAt(0).toLowerCase() + m.project[0].slice(1)}.</p></div></section>
     <section class="wrap check" id="p-check"><div class="cd"><div id="count" aria-hidden="true"></div><div><h2>Check yourself</h2>${time(m, "p-check")}<p id="qstat" class="say" role="status"></p></div></div>${m.quiz.map((q, i) => `<div class="q"><h3>${q.q}</h3><div id="q${i}"></div></div>`).join("")}</section>
     <section class="band" id="p-judge"><div class="wrap check"><h2>Judgement call</h2>${time(m, "p-judge")}<p class="case">${m.judge.s}</p><p class="note">There is no single right answer, and it doesn't count towards passing the month.</p><div id="jb" class="jud"></div></div></section>
-    <section id="p-explain"><div class="wrap check"><h2>Explain it back</h2>${time(m, "p-explain")}<div class="explain"><p><label for="ex">${m.explain.ask}</label></p><textarea id="ex" rows="7"></textarea>
+    <section id="p-explain"><div class="wrap check"><h2>Explain it back</h2>${time(m, "p-explain")}<p class="note">To pass the month, answer the three questions above, then write this from memory and compare it.</p><div class="explain"><p><label for="ex">${m.explain.ask}</label></p><textarea id="ex" rows="7"></textarea>
       <div class="row"><button type="button" class="pri" id="cmp">Compare with the key points</button><button type="button" id="ask">Copy a marking prompt</button></div><div id="pts" role="status"></div><p class="note">The marking prompt works in any AI assistant. It contains your answer and the key points.</p></div></div></section>
-    <section class="band" id="p-more"><div class="wrap check"><h2>Watch and read</h2><p style="max-width:66ch">All of this is optional, and it isn't counted in the study times. If you only have time for one of each, take the first.</p>
+    <section class="band" id="p-more"><div class="wrap check"><h2>Watch and read</h2><p style="max-width:66ch">The first in each list is counted in this month's time. The others are extra, for when something catches your interest.</p>
       <div class="cols"><div><h3>Watch</h3><ul class="src lib">${m.watch.map(piece).join("")}</ul></div><div><h3>Read</h3><ul class="src lib">${m.read.map(piece).join("")}</ul></div></div>
       ${m.src.length ? `<h3>Documentation and evidence</h3><ul class="src">${m.src.map(link).join("")}</ul>` : ""}<h3>Take it with you</h3><p style="max-width:66ch">The notes hold this month's text, words, recall questions and sources, along with anything you've written here.</p><div class="row"><button type="button" id="dn">Download ${m.month}'s study notes</button></div></div></section>
     <section class="next"><div class="wrap">${pv ? `<a class="btn" href="#${pv.id}">Back to ${pv.month}</a>` : `<a class="btn" href="#map">Back to the map</a>`}<a class="btn pri" href="#${nx ? nx.id : "recall"}">${nx ? `${nx.month}: ${nx.title}` : "Go to recall"}</a></div></section>`;
   // One broken lab must not take the lesson down with it.
   labsOf(m).forEach(s => { const b = main.querySelector(`#lab-${s.lab} .box`); try { Labs[s.lab](b); } catch (e) { console.error(s.lab, e); b.textContent = "This lab didn't load. Refresh the page to try again."; } });
   main.querySelectorAll("[data-to]").forEach(b => b.onclick = () => jumpTo(b.dataset.to));
-  $("up").onclick = () => { scrollTo(0, 0); main.querySelector("h1").focus({ preventScroll: true }); };
+  if (innerWidth < 760) main.querySelectorAll("#p-focus .fx, #p-depth .wrap, #p-tech").forEach(fold);
+  $("jm").onclick = () => menu(!$("jbar").classList.contains("open"));
+  $("jbar").onkeydown = e => { if (e.key === "Escape" && $("jbar").classList.contains("open")) { menu(false); $("jm").focus(); } };
+  $("up").onclick = () => { menu(false); scrollTo(0, 0); main.querySelector("h1").focus({ preventScroll: true }); };
   levels(true); judgement(m); $("dn").onclick = () => save(`${m.n}-${m.id}-notes.md`, notes(m));
   main.querySelectorAll("[id^=it_]").forEach(c => c.onchange = () => Store.put(c.id, c.checked));
   const program = (file, code, out) => { const get = x => fetch(`code/${file}.${x}?v=${V}`).then(r => r.ok ? r.text() : Promise.reject(r.status)); Promise.all([get("py"), get("txt")]).then(([p, o]) => { if (page === m.id) { $(code).textContent = p; $(out).textContent = o; } }, () => { if (page === m.id) $(code).textContent = "The program didn't load. Use the link to open it."; }); };
   program(m.code[0], "cd", "co"); advanced(m, program);
   $("ccp").onclick = e => copy($("cd").textContent, e.currentTarget);
-  const status = () => { const k = m.quiz.filter((_, i) => Store.get(`q_${m.id}_${i}`, false)).length; $("qstat").textContent = k === m.quiz.length ? "Passed. Its recall cards are in your deck." : `${k} of ${m.quiz.length} answered correctly.`; $("count").innerHTML = countdown(m.quiz.length - k, m.n); ["jp", "up"].forEach(x => { const b = $(x); (b.querySelector(".patch") || b).classList.toggle("done", done(m)); }); nav(); };
-  m.quiz.forEach((q, i) => choice($("q" + i), q.a, ok => { if (ok) { Store.put(`q_${m.id}_${i}`, true); status(); } }));
+  const status = () => { const k = m.quiz.filter((_, i) => Store.get(`q_${m.id}_${i}`, false)).length; $("qstat").innerHTML = done(m) ? "Passed. Its recall cards are in your deck." : k === m.quiz.length ? `All ${k} right. Now <button type="button" class="lk" id="toex">explain it back</button> to pass the month.` : `${k} of ${m.quiz.length} answered correctly.`; if ($("toex")) $("toex").onclick = () => jumpTo("p-explain"); $("count").innerHTML = countdown(m.quiz.length - k, m.n, done(m)); ["jp", "up"].forEach(x => { const b = $(x); (b.querySelector(".patch") || b).classList.toggle("done", done(m)); }); nav(); };
+  m.quiz.forEach((q, i) => question($("q" + i), q.a, () => { Store.put(`q_${m.id}_${i}`, true); status(); }));
   status();
   const ex = $("ex"), key = "ex_" + m.id, early = () => { if (ex.value.trim().length >= 40) return false; $("pts").innerHTML = `<p class="say">Write a few sentences first. Struggling to recall it is what makes it stick.</p>`; return true; };
   ex.value = Store.get(key, ""); ex.oninput = () => Store.put(key, ex.value);
-  $("cmp").onclick = () => { if (!early()) $("pts").innerHTML = `<p class="say">Did you cover these?</p><ul>${m.explain.points.map(p => `<li>${p}</li>`).join("")}</ul>`; };
+  $("cmp").onclick = () => {
+    if (early()) return; const enough = ex.value.trim().length >= ENOUGH, was = done(m); if (enough) { Store.put("x_" + m.id, true); status(); }
+    $("pts").innerHTML = `<p class="say">Did you cover these?</p><ul>${m.explain.points.map(p => `<li>${p}</li>`).join("")}</ul>` + (was ? "" : done(m) ? `<p class="say ok">You've passed ${m.month}.</p><div class="row"><a class="btn pri" href="#${nx ? nx.id : "recall"}">${nx ? `Go to ${nx.month}: ${nx.title}` : "Go to recall"}</a></div>` : enough ? `<p class="note">That's the explanation done. Answer the three questions in the check to pass the month.</p>` : `<p class="note">To pass the month, write a little more: two or three full sentences, then compare again.</p>`);
+  };
   $("ask").onclick = e => { if (!early()) copy(`Mark my explanation. I wrote it from memory while learning about AI.\n\nQuestion: ${m.explain.ask}\n\nKey points: ${m.explain.points.join(" ")}\n\nMy answer:\n${ex.value}\n\nIn under 150 words, say what is right, then the most important thing that is missing or wrong, then ask me one question that tests whether I really understand it. Be direct and don't flatter me.`, e.currentTarget); };
 }
 
@@ -166,7 +196,7 @@ function recall() {
   const boxes = `<h2>Your deck</h2><div class="boxes" role="img" aria-label="${GAPS.map((g, i) => `${counts[i]} cards on a ${g} day gap`).join(", ")}">${GAPS.map((g, i) => `<div><b>${counts[i]}</b><i style="height:${Math.round(counts[i] / mx * 50) + 2}px"></i>${g} day${g > 1 ? "s" : ""}</div>`).join("")}</div>`;
   if (!list.length) {
     const nextDue = Math.min(...inDeck.map(c => (Store.get(c.key) || [0, Infinity])[1])), up = nextUp() || COURSE[0];
-    main.innerHTML = `<div class="wrap"><section class="flash"><h1 tabindex="-1">${inDeck.length ? "Nothing due" : "No cards yet"}</h1><p>${inDeck.length ? `Your next card is due on ${new Date(nextDue).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}.` : "Pass a month's check and its cards appear here."}</p><a class="btn pri" href="#${up.id}">Go to ${up.month}</a>${inDeck.length ? boxes : ""}</section></div>`;
+    main.innerHTML = `<div class="wrap"><section class="flash"><h1 tabindex="-1">${inDeck.length ? "Nothing due" : "No cards yet"}</h1><p>${inDeck.length ? `Your next card is due on ${new Date(nextDue).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}.` : "Pass a month and its cards appear here."}</p><a class="btn pri" href="#${up.id}">Go to ${up.month}</a>${inDeck.length ? boxes : ""}</section></div>`;
     return;
   }
   const c = list[0], box = (Store.get(c.key) || [0])[0];
@@ -210,7 +240,7 @@ const section = m => { let at = "p-walk"; NAMES(m).forEach(([id]) => { const x =
 // Marks the section in view on the bar, and keeps it in sight when the bar is wider than the screen.
 function mark(m = COURSE.find(x => x.id === page)) {
   const bar = $("jump"); if (!m || !bar) return; const b = bar.querySelector(`[data-to="${section(m)}"]`); if (b.hasAttribute("aria-current")) return;
-  bar.querySelectorAll("[aria-current]").forEach(x => x.removeAttribute("aria-current")); b.setAttribute("aria-current", "true"); bar.scrollLeft = b.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2;
+  bar.querySelectorAll("[aria-current]").forEach(x => x.removeAttribute("aria-current")); b.setAttribute("aria-current", "true"); $("jm").querySelector("b").textContent = b.textContent; bar.scrollLeft = b.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2;
 }
 function place(m = COURSE.find(x => x.id === page)) {
   if (!m) return; const at = section(m); mark(m);
