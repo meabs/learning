@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-GB">
+<html lang="en-GB" data-mo="attacks">
 <head>
 <meta charset="utf-8">
 <title>Attacking agents: August, A year of AI</title>
@@ -9,13 +9,13 @@
 <meta property="og:type" content="article"><meta property="og:title" content="Attacking agents: August, A year of AI"><meta property="og:description" content="A chatbot that is fooled says something wrong. An agent that is fooled does something wrong. Here you run the attack, then sort what you find."><meta property="og:url" content="https://meabs.github.io/learning/read/attacks.html"><meta property="og:image" content="https://meabs.github.io/learning/share.png">
 <script>try{const t=JSON.parse(localStorage.getItem("guardrails-course-v1")).theme.v;if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Attacking agents","description":"A chatbot that is fooled says something wrong. An agent that is fooled does something wrong. Here you run the attack, then sort what you find.","url":"https://meabs.github.io/learning/read/attacks.html","inLanguage":"en-GB","isAccessibleForFree":true,"license":"https://creativecommons.org/licenses/by/4.0/","teaches":["Write a threat model that covers every input and every action","Measure an attack success rate, and turn it into real risk","Explain why injection is unsolved at the level of the model"],"isPartOf":{"@type":"Course","name":"A year of AI","url":"https://meabs.github.io/learning/"}}</script>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a4fa3'/%3E%3Cpath d='M16 4l8 10h-5v14h-6V14H8z' fill='%23fff'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Overpass+Mono:wght@400;600&display=swap">
-<link rel="stylesheet" href="../css/course.css?v=e29b3797b6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpath fill='%2362a8dc' d='M4 58V30A26 26 0 0 1 30 4H58V58z'/%3E%3Ccircle fill='%23f2b705' cx='89' cy='31' r='27'/%3E%3Crect fill='%23f0705f' x='4' y='62' width='54' height='54' rx='8'/%3E%3Cpath fill='%2357b365' d='M62 62H116V90A26 26 0 0 1 90 116H62z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&family=Figtree:wght@400;600;700&family=Gabarito:wght@600;700&display=swap">
+<link rel="stylesheet" href="../css/course.css?v=4880c46023">
 </head>
 <body>
 <header class="top"><a class="home" href="../">A year of AI</a><nav aria-label="Course"><a href="./">All months</a></nav></header>
-<main><section class="jh"><div class="wrap"><h1>Attacking agents</h1><p>A chatbot that is fooled says something wrong. An agent that is fooled does something wrong. Here you run the attack, then sort what you find.</p><div class="go"><a class="btn pri" href="../#attacks">Open the interactive lesson</a></div></div></section>
+<main><section class="jh mh"><div class="wrap"><div><p id="jp">August</p><h1>Attacking agents</h1><p class="lead">A chatbot that is fooled says something wrong. An agent that is fooled does something wrong. Here you run the attack, then sort what you find.</p><div class="go"><a class="btn pri" href="../#attacks">Open the interactive lesson</a></div></div><svg class="art" viewBox="0 0 120 120" aria-hidden="true"><path class="w" d="M22 12H98A14 14 0 0 1 112 26V76A14 14 0 0 1 98 90H52L28 112V90H22A14 14 0 0 1 8 76V26A14 14 0 0 1 22 12z"/><path d="M66 22L38 58H56L50 82L82 44H63z"/></svg></div></section>
 <article class="wrap check doc">
 <h2>By the end you can</h2><ul><li>Write a threat model that covers every input and every action</li><li>Measure an attack success rate, and turn it into real risk</li><li>Explain why injection is unsolved at the level of the model</li></ul>
 <h2>Step by step</h2><p>One attack, from start to finish. You have an assistant that reads your email and can send replies. You ask it something harmless, and it sends a customer file to a stranger.</p>

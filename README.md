@@ -16,6 +16,7 @@ Then open http://localhost:8000.
 - `js/content-steps.js` holds the illustrated step by step walk that opens each month, and the small kit that draws its pictures.
 - `js/content-library.js` holds each month's lists of things to watch and read.
 - `project/` is the project's starter pack, with its own README.
+- `js/art.js` draws the picture for each month. The twelve colours are at the top of `css/course.css`, under `data-mo`.
 - `js/notes.js` handles study times, downloads and the colour setting.
 - `read/`, `sitemap.xml` and part of `index.html` are a plain version for search engines and people without JavaScript. They are written by `tools/build.js`.
 - `js/labs-*.js` hold the labs, one function each on `Labs`.
