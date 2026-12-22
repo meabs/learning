@@ -1,6 +1,6 @@
 # A year of AI
 
-A free, interactive AI course in twelve monthly parts, with labs that run in the browser, judgement calls, and an optional project that runs all year. Each month has a plain-English layer, a technical layer and an optional level 400 section for experts.
+A personal learning plan, shared: a free foundations track in AI in twelve monthly parts, with labs that run in the browser, judgement calls, and an optional project that runs all year. Each month has a plain-English layer, a technical layer and an optional level 400 section for experts.
 
 The course itself has no build step. To run it locally:
 
