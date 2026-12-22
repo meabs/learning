@@ -138,7 +138,7 @@ function lesson(m) {
   $("up").onclick = () => { scrollTo(0, 0); main.querySelector("h1").focus({ preventScroll: true }); };
   levels(true); judgement(m); $("dn").onclick = () => save(`${m.n}-${m.id}-notes.md`, notes(m));
   main.querySelectorAll("[id^=it_]").forEach(c => c.onchange = () => Store.put(c.id, c.checked));
-  const program = (file, code, out) => { const get = x => fetch(`code/${file}.${x}`).then(r => r.ok ? r.text() : Promise.reject(r.status)); Promise.all([get("py"), get("txt")]).then(([p, o]) => { if (page === m.id) { $(code).textContent = p; $(out).textContent = o; } }, () => { if (page === m.id) $(code).textContent = "The program didn't load. Use the link to open it."; }); };
+  const program = (file, code, out) => { const get = x => fetch(`code/${file}.${x}?v=${V}`).then(r => r.ok ? r.text() : Promise.reject(r.status)); Promise.all([get("py"), get("txt")]).then(([p, o]) => { if (page === m.id) { $(code).textContent = p; $(out).textContent = o; } }, () => { if (page === m.id) $(code).textContent = "The program didn't load. Use the link to open it."; }); };
   program(m.code[0], "cd", "co"); advanced(m, program);
   $("ccp").onclick = e => copy($("cd").textContent, e.currentTarget);
   const status = () => { const k = m.quiz.filter((_, i) => Store.get(`q_${m.id}_${i}`, false)).length; $("qstat").textContent = k === m.quiz.length ? "Passed. Its recall cards are in your deck." : `${k} of ${m.quiz.length} answered correctly.`; $("count").innerHTML = countdown(m.quiz.length - k, m.n); ["jp", "up"].forEach(x => { const b = $(x); (b.querySelector(".patch") || b).classList.toggle("done", done(m)); }); nav(); };
@@ -176,9 +176,16 @@ function glossary() {
   $("gq").oninput = show; show();
 }
 
+// A tab can stay open for days. When it's looked at again, check for a newer release, then load it on the next page change, so nobody is interrupted.
+const V = (document.currentScript.src.match(/v=(\w+)/) || [])[1]; let newer = null;
+const update = () => { try { if (!newer || sessionStorage.getItem("updated-to") === newer) return false; sessionStorage.setItem("updated-to", newer); } catch { return false; } location.reload(); return true; };
+const look = () => fetch("index.html", { cache: "no-cache" }).then(r => r.ok ? r.text() : "").then(t => { const v = (t.match(/app\.js\?v=(\w+)/) || [])[1]; if (v && V && v !== V) { newer = v; if (page === "map") update(); } }).catch(() => {});
+document.addEventListener("visibilitychange", () => { if (!document.hidden) look(); });
+
 let page = null;
 const PAGES = { recall, glossary, project: () => projectPage(main), progress: () => trackerPage(main, done), map: home };
 function route(e) {
+  if (e && update()) return;
   const [h, sub] = location.hash.slice(1).split("/"), lab = h.startsWith("lab-") && LT.find(l => l[0] === h.slice(4)), m = COURSE.find(x => x.id === (lab ? lab[1] : h)), want = m ? m.id : PAGES[h] ? h : "map";
   if (want !== page || !m) { page = want; m ? lesson(m) : PAGES[want](); }
   nav();
