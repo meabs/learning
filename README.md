@@ -20,7 +20,7 @@ Then open http://localhost:8000.
 - `code/advanced/` holds the level 400 programs. `03_vector_index.py` needs numpy.
 - `tests/check.js` drives every lab in a browser with Playwright.
 
-After changing any lesson, rebuild the plain pages, then run the tests:
+After any change to a lesson, or to a file in `css/` or `js/`, rebuild, then run the tests. The build also gives the files new addresses, so browsers load the update:
 
     node tools/build.js && node tests/check.js
 

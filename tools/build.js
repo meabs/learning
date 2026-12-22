@@ -5,6 +5,8 @@ const root = path.join(__dirname, ".."), site = "https://meabs.github.io/learnin
 const code = ["content", "content-more", "content-technical", "content-advanced", "content-quiz", "content-focus"].map(f => fs.readFileSync(`${root}/js/${f}.js`, "utf8")).join("\n");
 const { COURSE, GLOSSARY, PROJECT, QUARTERS } = vm.runInNewContext(code + "\n" + fs.readFileSync(root + "/js/content-project.js", "utf8") + "\n;({COURSE,GLOSSARY,PROJECT,QUARTERS})");
 const put = (f, text) => { const p = path.join(root, f); if (checking) { if (!fs.existsSync(p) || fs.readFileSync(p, "utf8") !== text) { stale++; console.log("out of date:", f); } } else { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, text); } };
+// Each release gets its own file addresses, so a browser never mixes old files with new ones.
+const own = ["css", "js"].flatMap(d => fs.readdirSync(`${root}/${d}`).sort().map(f => fs.readFileSync(`${root}/${d}/${f}`))), V = require("crypto").createHash("sha256").update(Buffer.concat(own)).digest("hex").slice(0, 10);
 const attr = t => t.replace(/<[^>]+>/g, "").replace(/&/g, "&amp;").replace(/"/g, "&quot;"), li = a => `<ul>${a.map(x => `<li>${x}</li>`).join("")}</ul>`;
 const src = a => li(a.map(s => `<a href="${/^\d{4}\.\d/.test(s[1]) ? "https://arxiv.org/abs/" + s[1] : s[1]}">${s[0]}</a>${s[2] ? ". " + s[2] + "." : ""}`));
 const table = t => `<table class="tb"><thead><tr>${t[0].map(c => `<th scope="col">${c}</th>`).join("")}</tr></thead><tbody>${t.slice(1).map(r => `<tr>${r.map((c, i) => `<td data-l="${t[0][i]}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
@@ -21,7 +23,7 @@ const page = (file, title, about, body, data) => put("read/" + file, `<!DOCTYPE 
 <script>try{const t=JSON.parse(localStorage.getItem("guardrails-course-v1")).theme.v;if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 ${data ? `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>\n` : ""}${icon}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Overpass+Mono:wght@400;600&display=swap">
-<link rel="stylesheet" href="../css/course.css">
+<link rel="stylesheet" href="../css/course.css?v=${V}">
 </head>
 <body>
 <header class="top"><a class="home" href="../">A year of AI</a><nav aria-label="Course"><a href="./">All months</a></nav></header>
@@ -57,5 +59,5 @@ put("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http:
 const course = { "@context": "https://schema.org", "@type": "Course", name: "A year of AI", description: "A free, independent, hands-on course for technology professionals who want to understand, engineer and trust AI systems.", url: site, inLanguage: "en-GB", isAccessibleForFree: true, license: LICENCE, provider: { "@type": "Organization", name: "A year of AI", url: site }, offers: { "@type": "Offer", price: 0, priceCurrency: "GBP", category: "Free" }, hasCourseInstance: { "@type": "CourseInstance", courseMode: "Online", courseWorkload: "PT3H", courseSchedule: { "@type": "Schedule", repeatFrequency: "Weekly", repeatCount: 48 } }, syllabusSections: COURSE.map(m => ({ "@type": "Syllabus", name: `${m.month}: ${m.title}`, description: attr(m.lead) })) };
 const outline = `<section class="hero"><div class="wrap"><div><h1>Learn how AI really works, one month at a time</h1><p>A free, independent, hands-on course for technology professionals who want to understand, engineer and trust AI systems.</p><noscript><p>The labs and progress tracking need JavaScript. The links below open the full text without it.</p></noscript></div></div></section><section class="wrap check doc">${COURSE.map(m => `<h2><a href="read/${m.id}.html">${m.month}: ${m.title}</a></h2><p>${m.lead}</p>`).join("")}</section>`;
 const swap = (s, tag, x) => s.replace(new RegExp(`<!-- ${tag} -->[\\s\\S]*?<!-- /${tag} -->`), () => `<!-- ${tag} -->${x}<!-- /${tag} -->`);
-put("index.html", swap(swap(fs.readFileSync(root + "/index.html", "utf8"), "course data", `<script type="application/ld+json">${JSON.stringify(course)}</script>`), "outline", outline));
+put("index.html", swap(swap(fs.readFileSync(root + "/index.html", "utf8").replace(/(href|src)="((?:css|js)\/[\w-]+\.(?:css|js))(?:\?v=\w+)?"/g, `$1="$2?v=${V}"`), "course data", `<script type="application/ld+json">${JSON.stringify(course)}</script>`), "outline", outline));
 if (checking) { console.log(stale ? `${stale} files need rebuilding. Run node tools/build.js` : "Reading pages are current."); process.exit(stale ? 1 : 0); }

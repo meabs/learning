@@ -49,12 +49,13 @@ main:focus,h1:focus{outline:0;box-shadow:none}
 .go{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 @media(min-width:940px){.hero .wrap{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px}}
 .sign{border:5px solid #fff;border-radius:22px;padding:18px 10px 0;position:relative}
-.sign .end{text-align:center;font-weight:800;font-size:20px;line-height:1.2}
+.hero .sign .end{margin:0 auto;text-align:center;font-weight:800;font-size:20px;line-height:1.2}
 .tip{display:block;margin:6px auto 0;width:46px;height:30px}
 .route{list-style:none;display:flex;flex-direction:column-reverse;position:relative}
 .route::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:18px;margin-left:-9px;background:#fff}
-.route li{position:relative;height:56px}.route{padding-bottom:18px}
-@media(min-width:940px){.route li{height:clamp(42px,5.4vh,56px)}}
+.route li{position:relative;height:56px}.route{padding-bottom:22px}
+/* On wide screens the whole route fits the window. 166px is the header, the sign's border, its padding and its title. */
+@media(min-width:940px){.hero:has(.sign){--air:clamp(12px,3svh,40px);padding-block:var(--air)}.route li{height:clamp(30px,(100svh - 166px - 2*var(--air))/12,56px)}}
 .route .to{padding-top:3px}.route .here .to{background:#fff;color:var(--blue);padding:6px 9px 3px;border-radius:5px}
 .route a{position:absolute;top:0;bottom:0;color:#fff;text-decoration:none;display:flex;align-items:center;gap:9px;width:calc(50% - 44px);font-weight:800;font-size:clamp(16px,1.8vw,20px);line-height:1.12;border-radius:8px}
 @media(max-width:400px){.route a{font-size:15px;gap:7px}}
