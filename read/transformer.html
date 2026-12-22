@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-GB">
+<html lang="en-GB" data-mo="transformer">
 <head>
 <meta charset="utf-8">
 <title>Inside a transformer: February, A year of AI</title>
@@ -9,13 +9,13 @@
 <meta property="og:type" content="article"><meta property="og:title" content="Inside a transformer: February, A year of AI"><meta property="og:description" content="Last month you met the pieces. This month you put them together: text becomes tokens, tokens become vectors, and a tall stack of identical layers turns those vectors into a prediction."><meta property="og:url" content="https://meabs.github.io/learning/read/transformer.html"><meta property="og:image" content="https://meabs.github.io/learning/share.png">
 <script>try{const t=JSON.parse(localStorage.getItem("guardrails-course-v1")).theme.v;if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Inside a transformer","description":"Last month you met the pieces. This month you put them together: text becomes tokens, tokens become vectors, and a tall stack of identical layers turns those vectors into a prediction.","url":"https://meabs.github.io/learning/read/transformer.html","inLanguage":"en-GB","isAccessibleForFree":true,"license":"https://creativecommons.org/licenses/by/4.0/","teaches":["Write causal self-attention from memory, with the shape of every matrix","Work out a model's weights and KV cache by hand","Explain superposition and why it makes models hard to read"],"isPartOf":{"@type":"Course","name":"A year of AI","url":"https://meabs.github.io/learning/"}}</script>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a4fa3'/%3E%3Cpath d='M16 4l8 10h-5v14h-6V14H8z' fill='%23fff'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Overpass+Mono:wght@400;600&display=swap">
-<link rel="stylesheet" href="../css/course.css?v=e29b3797b6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpath fill='%2362a8dc' d='M4 58V30A26 26 0 0 1 30 4H58V58z'/%3E%3Ccircle fill='%23f2b705' cx='89' cy='31' r='27'/%3E%3Crect fill='%23f0705f' x='4' y='62' width='54' height='54' rx='8'/%3E%3Cpath fill='%2357b365' d='M62 62H116V90A26 26 0 0 1 90 116H62z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&family=Figtree:wght@400;600;700&family=Gabarito:wght@600;700&display=swap">
+<link rel="stylesheet" href="../css/course.css?v=4880c46023">
 </head>
 <body>
 <header class="top"><a class="home" href="../">A year of AI</a><nav aria-label="Course"><a href="./">All months</a></nav></header>
-<main><section class="jh"><div class="wrap"><h1>Inside a transformer</h1><p>Last month you met the pieces. This month you put them together: text becomes tokens, tokens become vectors, and a tall stack of identical layers turns those vectors into a prediction.</p><div class="go"><a class="btn pri" href="../#transformer">Open the interactive lesson</a></div></div></section>
+<main><section class="jh mh"><div class="wrap"><div><p id="jp">February</p><h1>Inside a transformer</h1><p class="lead">Last month you met the pieces. This month you put them together: text becomes tokens, tokens become vectors, and a tall stack of identical layers turns those vectors into a prediction.</p><div class="go"><a class="btn pri" href="../#transformer">Open the interactive lesson</a></div></div><svg class="art" viewBox="0 0 120 120" aria-hidden="true"><path class="l" d="M104 88C104 6 16 6 16 88"/><path class="l wl" d="M104 88C104 38 60 38 60 88"/><circle class="w" cx="16" cy="94" r="12"/><circle class="w" cx="60" cy="94" r="12"/><circle cx="104" cy="94" r="12"/></svg></div></section>
 <article class="wrap check doc">
 <h2>By the end you can</h2><ul><li>Write causal self-attention from memory, with the shape of every matrix</li><li>Work out a model's weights and KV cache by hand</li><li>Explain superposition and why it makes models hard to read</li></ul>
 <h2>Step by step</h2><p>Last month a model scored the next word. This month follows a sentence through the machinery in between, from letters to a prediction.</p>

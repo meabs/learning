@@ -20,26 +20,32 @@ const thisMonth = () => new Date().getFullYear() === YEAR ? COURSE[new Date().ge
 const piece = s => `<li><a href="${s[1]}">${s[0]}</a><span class="by">${s[2]}</span>${s[3]}.</li>`;
 const link = s => `<li><a href="${s[1]}">${s[0]}</a>${s[2] ? ". " + s[2] + "." : ""}</li>`;
 
+// Wide screens show the year and this page's sections in a side panel. Narrower ones get a menu, and a bar inside the month.
+const wide = matchMedia("(min-width:1240px)");
 function nav() {
-  const here = location.hash.slice(1), n = due().length, cur = id => here === id ? ' aria-current="page"' : "";
-  const pages = [["project", "Project"], ["progress", "Progress"], ["recall", `Recall${n ? ` (${n})` : ""}`], ["glossary", "Glossary"]].map(([id, t]) => `<a href="#${id}"${cur(id)}>${t}</a>`).join("");
-  document.body.classList.toggle("at-home", !!main.querySelector(".trip"));
-  $("nav").innerHTML = COURSE.map(m => `<a class="j" href="#${m.id}" data-tip="${m.month}: ${m.title}" aria-label="${m.month}, ${m.title}${done(m) ? ", passed" : ""}"${cur(m.id)}><span class="patch${done(m) ? " done" : ""}">${m.n}</span></a>`).join("") + `<span class="pgs">${pages}</span>` +
-    `<details class="menu"><summary><span class="few">Menu</span><span class="mny">Months</span></summary><div class="sheet"><div class="pgs">${pages}</div><ol>${COURSE.map(m => `<li><a href="#${m.id}"${cur(m.id)}><span class="patch${done(m) ? " done" : ""}">${m.n}</span><span>${m.title}${done(m) ? '<span class="vh">, passed</span>' : ""}</span></a></li>`).join("")}</ol></div></details>`;
+  const here = location.hash.slice(1), n = due().length, cur = id => here === id ? ' aria-current="page"' : "", at = COURSE.find(m => m.id === page), jump = $("jump");
+  const pages = [["project", "Project"], ["progress", "Progress"], ["recall", `Recall${n ? ` (${n})` : ""}`], ["glossary", "Glossary"]].map(([id, t]) => `<a href="#${id}"${cur(id)}>${t}</a>`).join(""), now = m => m === at ? ' aria-current="page"' : "";
+  document.documentElement.classList.toggle("side", page !== "map");
+  if (at) document.documentElement.dataset.mo = at.id; else delete document.documentElement.dataset.mo;
+  if (jump) jump.remove();
+  $("nav").innerHTML = `<div class="cal"><div class="mos">${COURSE.map(m => `<a class="j${done(m) ? " done" : ""}" data-mo="${m.id}" href="#${m.id}" data-tip="${m.month}: ${m.title}" aria-label="${m.month}, ${m.title}${done(m) ? ", passed" : ""}"${now(m)}>${m.month.slice(0, 3)}</a>`).join("")}</div><p class="here">${at ? `${at.month}: ${at.title}` : "Pick a month"}</p></div><div id="slot"></div><span class="pgs">${pages}</span>` +
+    `<details class="menu"><summary><span class="few">Menu</span><span class="mny">Months</span></summary><div class="sheet"><div class="pgs">${pages}</div><ol>${COURSE.map(m => `<li><a href="#${m.id}"${now(m)}><span class="patch${done(m) ? " done" : ""}" data-mo="${m.id}">${m.n}</span><span>${m.title}${done(m) ? '<span class="vh">, passed</span>' : ""}</span></a></li>`).join("")}</ol></div></details>`;
+  if (jump && at) dock(jump);
 }
+const dock = (jump = $("jump")) => { if (jump) $(wide.matches ? "slot" : "jbar").append(jump); };
+wide.addEventListener("change", () => dock());
 
 function home() {
-  const up = nextUp(), passed = COURSE.filter(done).length, now = thisMonth(), last = Store.get("last"), at = last && COURSE.find(m => m.id === last.m), sec = at && NAMES(at).find(x => x[0] === last.s), open = at && !done(at), next = at && !open && COURSE.slice(at.n).find(m => !done(m)) || up, here = open ? at : next;
-  main.innerHTML = `<section class="hero open"><div class="wrap"><div class="say1"><h1 tabindex="-1">Learn how AI really works, one month at a time</h1>
-    <div><p>This is my own learning plan for the year, and I'm sharing it. It's a foundations track for people who work in technology: twelve months, ${LT.length} labs and no account.</p>
-    <div class="go">${open ? `<a class="btn pri" href="#${at.id}/${sec ? sec[0] : "p-walk"}" id="resume">Resume ${at.month}${sec ? ": " + sec[1].toLowerCase().replace("level", "Level") : ""}</a>` : ""}${open && up === at ? "" : `<a class="btn${open ? "" : " pri"}" href="#${next ? next.id : "recall"}">${!next ? "Go to recall" : passed ? `Continue with ${next.month}` : "Start with January"}</a>`}${now && now !== next && now !== at ? `<a class="btn" href="#${now.id}">Go to ${now.month}</a>` : ""}</div></div></div>
-    <nav class="trip" aria-label="The twelve months"><ol class="road">${COURSE.map(m => `<li><button type="button" class="jn" data-m="${m.id}" aria-controls="x-${m.id}"><span class="to">${m.title}${done(m) ? '<span class="vh">, passed</span>' : ""}</span><span class="patch${done(m) ? " done" : ""}">${m.n}</span></button>
-      <div class="exit" id="x-${m.id}" hidden><div><h2>${m.month}${done(m) ? ", passed" : m === here && open ? ", where you are" : ""}</h2><p>${m.lead}</p><a class="btn" href="#${m.id}">Open ${m.month}</a></div><div><h3>Labs to try</h3><ul>${labsOf(m).map(s => `<li><a href="#lab-${s.lab}">${s.lt}</a></li>`).join("")}</ul></div></div></li>`).join("")}</ol></nav></div></section>
+  const up = nextUp(), passed = COURSE.filter(done).length, now = thisMonth(), last = Store.get("last"), at = last && COURSE.find(m => m.id === last.m), sec = at && NAMES(at).find(x => x[0] === last.s), open = at && !done(at), next = at && !open && COURSE.slice(at.n).find(m => !done(m)) || up;
+  main.innerHTML = `<section class="hero"><div class="wrap"><div class="say1"><h1 tabindex="-1">Learn how AI really works, one month at a time</h1>
+    <p>This is my own learning plan for the year, and I'm sharing it. It's a foundations track with ${LT.length} labs and no account.</p>
+    <div class="go">${open ? `<a class="btn pri" href="#${at.id}/${sec ? sec[0] : "p-walk"}" id="resume">Resume ${at.month}${sec ? ": " + sec[1].toLowerCase().replace("level", "Level") : ""}</a>` : ""}${open && up === at ? "" : `<a class="btn${open ? "" : " pri"}" href="#${next ? next.id : "recall"}">${!next ? "Go to recall" : passed ? `Continue with ${next.month}` : "Start with January"}</a>`}${now && now !== next && now !== at ? `<a class="btn" href="#${now.id}">Go to ${now.month}</a>` : ""}</div></div>
+    <nav aria-label="The twelve months"><ol class="tiles">${COURSE.map(m => tile(m, "#" + m.id, done(m), open && m === at)).join("")}</ol></nav></div></section>
     <section class="home2 wrap"><h2>What this is, and isn't</h2><div class="two2 three">
       <div><h3>One person's plan</h3><p>I made it to learn from, and I share it as it is. It's free and independent, and there's no certificate at the end.</p></div>
       <div><h3>Broad foundations</h3><p>How models work, how to measure them, and how to build with them, attack them, govern them and run them.</p></div>
       <div><h3>Not a guide to tools</h3><p>It doesn't teach running local models, sandboxes such as gVisor, or any one company's agent platform. Learn those alongside it.</p></div></div></section>
-    <section class="home2 wrap" id="levels"><h2>Choose how far to go</h2><div class="far" aria-hidden="true"><i></i></div><div class="two2 three">
+    <section class="home2 wrap" id="levels"><h2>Choose how far to go</h2><div class="two2 three">
       <div><h3>The ideas</h3><p>Plain English and labs you can play with. You need no background, and you could stop here and still hold your own in most conversations about AI.</p><button type="button" data-lv="ideas"></button></div>
       <div><h3>The technical layer</h3><p>The maths, a short program with its real output, the papers behind it and the questions nobody has settled. It's written for someone starting a technical job at an AI company.</p><button type="button" data-lv="technical"></button></div>
       <div><h3>Level 400, if you want it</h3><p>Derivations, expert methods, a harder program and problems to work out, with every answer checked. It's optional and never holds up your progress.</p><button type="button" data-lv="expert"></button></div></div><p class="note" id="lvn" role="status" style="margin-top:16px"></p></section>
@@ -49,11 +55,9 @@ function home() {
       <li><h3>Week 4: prove it</h3><p>Make the judgement call. Answer the check and explain the idea from memory to pass the month.</p></li>
       <li><h3>Afterwards: keep it</h3><p>Recall cards return after 1, 3, 7, 21 and 60 days.</p></li></ol>
       <p class="pace">Set aside <b>3 hours a week</b>. The work adds up to about <b>${long(weekly("total"))}</b> a week on average, and the rest is slack. Level 400 and its papers take about <b>${long(weekly("expert"))} more</b>, only if you want them. These are estimates, and each month shows its own. That is 48 weeks of work, and the other four are free, one at the end of each quarter, to catch up or rest. You can start in any month, and each one says what it builds on. Track it all on the <a href="#progress">progress page</a>.</p></section>
+    <section class="home2 wrap"><details class="all"><summary><h2>Go straight to a lab</h2></summary><div>${COURSE.map(m => `<section data-mo="${m.id}"><h3>${m.month}</h3><ul>${labsOf(m).map(s => `<li><a href="#lab-${s.lab}">${s.lt}</a></li>`).join("")}</ul></section>`).join("")}</div></details></section>
     <section class="band"><div class="wrap build"><div><h2>Build something as you go</h2><p>The optional project grows one assistant from January's bare model to December's release decision. You get a starter pack with a messy handbook, test questions and a pretend booking system.</p></div><a class="btn" href="#project">See the project</a></div></section>`;
   levels();
-  // One month is always open. On a narrow screen the months below it move, so the page moves with the one that was tapped.
-  const pick = (id, tapped) => { const y = tapped && tapped.getBoundingClientRect().top; main.querySelectorAll(".jn").forEach(b => { const on = b.dataset.m === id; b.setAttribute("aria-expanded", on); $("x-" + b.dataset.m).hidden = !on; }); if (tapped) scrollBy(0, tapped.getBoundingClientRect().top - y); };
-  main.querySelectorAll(".jn").forEach(b => b.onclick = () => pick(b.dataset.m, b)); pick((here || COURSE[0]).id);
 }
 // Buttons that choose a level, on the home page and at the top of each month.
 function levels(go) {
@@ -116,8 +120,8 @@ function advanced(m, program) {
   tally();
 }
 
-// The bars that count down to a motorway exit: one for each question left, then the month's number in yellow.
-const countdown = (left, n, passed) => left ? `<svg viewBox="0 0 64 100"><rect width="64" height="100" rx="9" fill="#0a4fa3"/><rect x="5" y="5" width="54" height="90" rx="5" fill="none" stroke="#fff" stroke-width="3"/>${[...Array(left).keys()].map(i => `<path d="M14 ${72 - i * 23}L50 ${56 - i * 23}V${68 - i * 23}L14 ${84 - i * 23}z" fill="#fff"/>`).join("")}</svg>` : `<span class="patch${passed ? " done" : ""}">${n}</span>`;
+// One mark for each question: a ring while it's open, a tick once it's right.
+const countdown = (left, all) => `<svg viewBox="0 0 ${all * 34} 30">${[...Array(all).keys()].map(i => i < all - left ? `<circle cx="${i * 34 + 15}" cy="15" r="14"/><polyline points="${i * 34 + 8.5},15.5 ${i * 34 + 13},20 ${i * 34 + 21.5},10.5"/>` : `<path d="M${i * 34 + 15} 2.5a12.5 12.5 0 1 1-.01 0z"/>`).join("")}</svg>`;
 // A check question. A wrong answer gives its reason and closes the question. Asking again puts the answers in a new order.
 function question(host, answers, won) {
   const ask = () => {
@@ -138,9 +142,10 @@ function fold(el) {
 
 function lesson(m) {
   const nx = COURSE[m.n], pv = COURSE[m.n - 2], jump = NAMES(m), T = month(m), core = T.page;
-  main.innerHTML = `<section class="jh"><div class="wrap jm"><div><div class="row"><span class="patch${done(m) ? " done" : ""}" id="jp" aria-hidden="true">${m.n}</span><h1 tabindex="-1">${m.title}</h1></div><p>${m.lead}</p>
-      <div class="lvl"><p id="lvq">Open every month at</p><div class="seg" role="group" aria-labelledby="lvq">${[core, Times["p-tech"](m), Times["p-adv"](m)].map((t, i) => { const [k, v] = Object.entries(LEVELS)[i]; return `<button type="button" data-lv="${k}"><span>${v[0]}</span><small>${long(t)}</small></button>`; }).join("")}</div></div></div>
-      <div class="outs"><div><h2>By the end you can</h2><ul>${m.can.map(c => `<li>${c}</li>`).join("")}</ul></div><div><h2>What it builds on</h2><p>${m.need}</p></div></div></div></section>
+  if ($("jump")) $("jump").remove();
+  main.innerHTML = `<section class="jh mh"><div class="wrap"><div><p id="jp"></p><h1 tabindex="-1">${m.title}</h1><p class="lead">${m.lead}</p>
+      <div class="lvl"><p id="lvq">Open every month at</p><div class="seg" role="group" aria-labelledby="lvq">${[core, Times["p-tech"](m), Times["p-adv"](m)].map((t, i) => { const [k, v] = Object.entries(LEVELS)[i]; return `<button type="button" data-lv="${k}"><span>${v[0]}</span><small>${long(t)}</small></button>`; }).join("")}</div></div></div>${art(m.id)}</div></section>
+    <div class="outs wrap"><div><h2>By the end you can</h2><ul>${m.can.map(c => `<li>${c}</li>`).join("")}</ul></div><div><h2>What it builds on</h2><p>${m.need}</p></div></div>
     <div class="jump" id="jbar"><div class="wrap jmw"><button type="button" id="jm" aria-expanded="false" aria-controls="jump"><span>On this page</span><b></b></button></div><div class="wrap scroll" id="jump"><button type="button" id="up" aria-label="Back to the top of ${m.month}, ${m.title}"><span class="patch">${m.n}</span><span class="tpt">Top of the page</span></button>${jump.map(j => `<button type="button" data-to="${j[0]}">${j[1]}</button>`).join("")}</div></div>
     <section class="wrap" id="p-walk"><div class="wkh"><h2>Step by step</h2>${time(m, "p-walk")}<p>${m.walk.intro}</p></div><ol class="walk">${m.walk.steps.map((s, i) => `<li><div class="txt"><h3><span>${i + 1}.</span> ${s[0]}</h3><p>${s[1]}</p>${s[4] ? `<p><a href="#lab-${s[4]}">Try it in the lab: ${m.sections.find(x => x.lab === s[4]).lt.replace(/^./, c => c.toLowerCase())}</a></p>` : ""}</div><div class="pic" role="img" aria-label="${s[3].replace(/"/g, "&quot;")}">${s[2]}</div></li>`).join("")}</ol></section>
     <div class="labband"><div class="wrap" id="p-ideas"><h2>Try it yourself</h2><div class="tmw">${time(m, "p-ideas")}</div>${m.sections.map(s => `<section class="les${s.wide ? " wide" : ""}"><div class="txt"><h2>${s.h}</h2>${s.p}</div>${labBox(s)}</section>`).join("")}</div></div>
@@ -165,7 +170,7 @@ function lesson(m) {
     <section class="band" id="p-more"><div class="wrap check"><h2>Watch and read</h2><p style="max-width:66ch">The first in each list is counted in this month's time. The others are extra, for when something catches your interest.</p>
       <div class="cols"><div><h3>Watch</h3><ul class="src lib">${m.watch.map(piece).join("")}</ul></div><div><h3>Read</h3><ul class="src lib">${m.read.map(piece).join("")}</ul></div></div>
       ${m.src.length ? `<h3>Documentation and evidence</h3><ul class="src">${m.src.map(link).join("")}</ul>` : ""}<h3>Take it with you</h3><p style="max-width:66ch">The notes hold this month's text, words, recall questions and sources, along with anything you've written here.</p><div class="row"><button type="button" id="dn">Download ${m.month}'s study notes</button></div></div></section>
-    <section class="next"><div class="wrap">${pv ? `<a class="btn" href="#${pv.id}">Back to ${pv.month}</a>` : `<a class="btn" href="#map">Back to the map</a>`}<a class="btn pri" href="#${nx ? nx.id : "recall"}">${nx ? `${nx.month}: ${nx.title}` : "Go to recall"}</a></div></section>`;
+    <section class="next"><div class="wrap">${pv ? `<a class="btn" href="#${pv.id}">Back to ${pv.month}</a>` : `<a class="btn" href="#map">Back to the year</a>`}<a class="btn pri" href="#${nx ? nx.id : "recall"}">${nx ? `${nx.month}: ${nx.title}` : "Go to recall"}</a></div></section>`;
   // One broken lab must not take the lesson down with it.
   labsOf(m).forEach(s => { const b = main.querySelector(`#lab-${s.lab} .box`); try { Labs[s.lab](b); } catch (e) { console.error(s.lab, e); b.textContent = "This lab didn't load. Refresh the page to try again."; } });
   main.querySelectorAll("[data-to]").forEach(b => b.onclick = () => jumpTo(b.dataset.to));
@@ -178,7 +183,7 @@ function lesson(m) {
   const program = (file, code, out) => { const get = x => fetch(`code/${file}.${x}?v=${V}`).then(r => r.ok ? r.text() : Promise.reject(r.status)); Promise.all([get("py"), get("txt")]).then(([p, o]) => { if (page === m.id) { $(code).textContent = p; $(out).textContent = o; } }, () => { if (page === m.id) $(code).textContent = "The program didn't load. Use the link to open it."; }); };
   program(m.code[0], "cd", "co"); advanced(m, program);
   $("ccp").onclick = e => copy($("cd").textContent, e.currentTarget);
-  const status = () => { const k = m.quiz.filter((_, i) => Store.get(`q_${m.id}_${i}`, false)).length; $("qstat").innerHTML = done(m) ? "Passed. Its recall cards are in your deck." : k === m.quiz.length ? `All ${k} right. Now <button type="button" class="lk" id="toex">explain it back</button> to pass the month.` : `${k} of ${m.quiz.length} answered correctly.`; if ($("toex")) $("toex").onclick = () => jumpTo("p-explain"); $("count").innerHTML = countdown(m.quiz.length - k, m.n, done(m)); ["jp", "up"].forEach(x => { const b = $(x); (b.querySelector(".patch") || b).classList.toggle("done", done(m)); }); nav(); };
+  const status = () => { const k = m.quiz.filter((_, i) => Store.get(`q_${m.id}_${i}`, false)).length; $("qstat").innerHTML = done(m) ? "Passed. Its recall cards are in your deck." : k === m.quiz.length ? `All ${k} right. Now <button type="button" class="lk" id="toex">explain it back</button> to pass the month.` : `${k} of ${m.quiz.length} answered correctly.`; if ($("toex")) $("toex").onclick = () => jumpTo("p-explain"); $("count").innerHTML = countdown(m.quiz.length - k, m.quiz.length); $("jp").textContent = done(m) ? `${m.month}, passed` : `${m.month}, month ${m.n} of 12`; $("up").querySelector(".patch").classList.toggle("done", done(m)); nav(); };
   m.quiz.forEach((q, i) => question($("q" + i), q.a, () => { Store.put(`q_${m.id}_${i}`, true); status(); }));
   status();
   const ex = $("ex"), key = "ex_" + m.id, early = () => { if (ex.value.trim().length >= 40) return false; $("pts").innerHTML = `<p class="say">Write a few sentences first. Struggling to recall it is what makes it stick.</p>`; return true; };
@@ -241,6 +246,7 @@ const section = m => { let at = "p-walk"; NAMES(m).forEach(([id]) => { const x =
 function mark(m = COURSE.find(x => x.id === page)) {
   const bar = $("jump"); if (!m || !bar) return; const b = bar.querySelector(`[data-to="${section(m)}"]`); if (b.hasAttribute("aria-current")) return;
   bar.querySelectorAll("[aria-current]").forEach(x => x.removeAttribute("aria-current")); b.setAttribute("aria-current", "true"); $("jm").querySelector("b").textContent = b.textContent; bar.scrollLeft = b.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2;
+  if (wide.matches) { const box = document.querySelector(".top"), r = b.getBoundingClientRect(); if (r.top < 60) box.scrollTop += r.top - 100; else if (r.bottom > innerHeight - 20) box.scrollTop += r.bottom - innerHeight + 100; }
 }
 function place(m = COURSE.find(x => x.id === page)) {
   if (!m) return; const at = section(m); mark(m);
