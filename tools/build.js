@@ -29,7 +29,7 @@ ${data ? `<script type="application/ld+json">${JSON.stringify(data).replace(/</g
 <body>
 <header class="top"><a class="home" href="../">A year of AI</a><nav aria-label="Course"><a href="./">All months</a></nav></header>
 <main>${body}</main>
-<footer class="foot"><p class="wrap">An independent course, checked against its sources in December 2026. Reuse it under <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>, with credit to "A year of AI".</p></footer>
+<footer class="foot"><p class="wrap">This is a foundations course, and it's my own learning plan. I'm sharing it in case it helps you too. It was checked against its sources in December 2026. Reuse it under <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>, with credit to "A year of AI".</p></footer>
 </body>
 </html>
 `);

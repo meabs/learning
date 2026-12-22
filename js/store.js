@@ -8,7 +8,7 @@ const Store = (() => {
   const date = v => text(v, 10) && /^\d{4}-\d\d-\d\d$/.test(v) && !isNaN(Date.parse(v)) && new Date(v).toISOString().startsWith(v);
   const month = k => { const id = k.split("_")[1]; return typeof COURSE === "undefined" || COURSE.some(m => m.id === id); };
   const RULES = [
-    [/^(q|it|a|pj)_[a-z]+(_\d\d?)?$/, (v, k) => yes(v) && month(k)],
+    [/^(q|x|it|a|pj)_[a-z]+(_\d\d?)?$/, (v, k) => yes(v) && month(k)],
     [/^c_[a-z]+_\d\d?$/, (v, k) => Array.isArray(v) && v.length === 2 && whole(v[0], 0, 4) && whole(v[1], 0, 8.64e15) && month(k)],
     [/^(ex|jw|pn)_[a-z]+$/, (v, k) => text(v) && month(k)],
     [/^j_[a-z]+$/, (v, k) => object(v) && whole(v.o, 0, 3) && Array.isArray(v.e) && v.e.length === 3 && new Set(v.e).size === 3 && v.e.every(i => whole(i, 0, 5)) && month(k)],
@@ -36,6 +36,7 @@ const Store = (() => {
 
   return {
     get: (k, d) => (has(s, k) ? s[k].v : d),
+    when: k => (has(s, k) ? s[k].t : 0),
     put(k, v) { s[k] = { v, t: Date.now() }; return keep(); },
     keys: p => Object.keys(s).filter(k => k.startsWith(p)),
     // Calls fn(true) when saving stops working and fn(false) when it recovers.

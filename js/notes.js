@@ -12,6 +12,19 @@ const Times = {
   "p-adv": m => five(words(m.adv.topics.flat().join(" ")) / 70 + 30 + m.adv.probs.length * 12 + 20),
   "p-check": () => 10, "p-judge": () => 15, "p-explain": () => 10
 };
+// The rest of a month, in minutes. more: the first thing to watch and the first to read. tasks: each week's task, beyond the time already counted for the page.
+// These are estimates. The totals on the home page, in each month and on the progress page all come from here.
+const WORK = {
+  models: { more: 75, tasks: [0, 75, 90, 0] }, transformer: { more: 70, tasks: [10, 60, 90, 30] }, context: { more: 60, tasks: [15, 45, 120, 0] }, harness: { more: 70, tasks: [20, 90, 120, 45] },
+  evals: { more: 75, tasks: [90, 60, 120, 30] }, graphs: { more: 90, tasks: [45, 45, 90, 120] }, voice: { more: 120, tasks: [30, 30, 180, 60] }, attacks: { more: 90, tasks: [30, 0, 180, 60] },
+  guardrails: { more: 165, tasks: [15, 45, 120, 60] }, rules: { more: 105, tasks: [30, 90, 90, 60] }, production: { more: 40, tasks: [20, 45, 180, 45] }, together: { more: 75, tasks: [20, 240, 180, 60] }
+};
+const month = m => {
+  const page = ["p-walk", "p-ideas", "p-focus", "p-depth", "p-check", "p-judge", "p-explain"].reduce((a, k) => a + (k === "p-focus" && !m.focus.length ? 0 : Times[k](m)), 0);
+  const parts = [["The ideas, labs and checks on this page", page], ["The technical layer", Times["p-tech"](m)], ["The first thing to watch and the first to read", WORK[m.id].more], ["The four weekly tasks", WORK[m.id].tasks.reduce((a, b) => a + b)], ["Recall cards, ten minutes a week", 40]];
+  return { page, parts, total: parts.reduce((a, x) => a + x[1], 0), expert: Times["p-adv"](m) + 60 * m.adv.papers.length };
+};
+const weekly = k => five(COURSE.reduce((a, m) => a + month(m)[k], 0) / 48);
 const long = n => n < 60 ? `${n} minutes` : `${Math.floor(n / 60)} h${n % 60 ? ` ${n % 60} min` : ""}`;
 
 // Turns the course's own HTML into Markdown.
