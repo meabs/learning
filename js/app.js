@@ -17,16 +17,18 @@ const link = s => `<li><a href="${s[1]}">${s[0]}</a>${s[2] ? ". " + s[2] + "." :
 
 function nav() {
   const here = location.hash.slice(1), n = due().length, cur = id => here === id ? ' aria-current="page"' : "";
-  $("nav").innerHTML = COURSE.map(m => `<a class="j" href="#${m.id}" data-tip="${m.month}: ${m.title}" aria-label="${m.month}, ${m.title}${done(m) ? ", passed" : ""}"${cur(m.id)}><span class="patch${done(m) ? " done" : ""}">${m.n}</span></a>`).join("") + `<a href="#project"${cur("project")}>Project</a><a href="#progress"${cur("progress")}>Progress</a><a href="#recall"${cur("recall")}>Recall${n ? ` (${n})` : ""}</a><a class="gl" href="#glossary"${cur("glossary")}>Glossary</a>`;
+  const pages = [["project", "Project"], ["progress", "Progress"], ["recall", `Recall${n ? ` (${n})` : ""}`], ["glossary", "Glossary"]].map(([id, t]) => `<a href="#${id}"${cur(id)}>${t}</a>`).join("");
+  $("nav").innerHTML = COURSE.map(m => `<a class="j" href="#${m.id}" data-tip="${m.month}: ${m.title}" aria-label="${m.month}, ${m.title}${done(m) ? ", passed" : ""}"${cur(m.id)}><span class="patch${done(m) ? " done" : ""}">${m.n}</span></a>`).join("") + `<span class="pgs">${pages}</span>` +
+    `<details class="menu"><summary><span class="few">Menu</span><span class="mny">Months</span></summary><div class="sheet"><div class="pgs">${pages}</div><ol>${COURSE.map(m => `<li><a href="#${m.id}"${cur(m.id)}><span class="patch${done(m) ? " done" : ""}">${m.n}</span><span>${m.title}${done(m) ? '<span class="vh">, passed</span>' : ""}</span></a></li>`).join("")}</ol></div></details>`;
 }
 
 function home() {
-  const up = nextUp(), passed = COURSE.filter(done).length, now = thisMonth(), last = Store.get("last"), at = last && COURSE.find(m => m.id === last.m), sec = at && NAMES(at).find(x => x[0] === last.s);
+  const up = nextUp(), passed = COURSE.filter(done).length, now = thisMonth(), small = innerWidth < 760, last = Store.get("last"), at = last && COURSE.find(m => m.id === last.m), sec = at && NAMES(at).find(x => x[0] === last.s), here = at && !done(at) ? at : up;
   main.innerHTML = `<section class="hero"><div class="wrap"><div><h1 tabindex="-1">Learn how AI really works, one month at a time</h1>
     <p>A free, independent, hands-on course for technology professionals who want to understand, engineer and trust AI systems. Twelve months, ${LT.length} labs, and no account.</p>
     <div class="go">${at ? `<a class="btn pri" href="#${at.id}/${sec ? sec[0] : "p-ideas"}" id="resume">Resume ${at.month}${sec ? ": " + sec[1].toLowerCase().replace("level", "Level") : ""}</a>` : ""}${at && up === at ? "" : `<a class="btn${at ? "" : " pri"}" href="#${up ? up.id : "recall"}">${!up ? "Go to recall" : passed ? `Continue with ${up.month}` : "Start with January"}</a>`}${now && now !== up && now !== at ? `<a class="btn" href="#${now.id}">Go to ${now.month}</a>` : ""}</div></div>
     <nav class="sign" aria-label="Course route"><p class="end">December</p><svg class="tip" viewBox="0 0 46 30" aria-hidden="true"><path d="M23 0L46 30H0z" fill="#fff"/></svg>
-    <ol class="route">${COURSE.map(m => `<li><svg viewBox="0 0 44 46" aria-hidden="true"><path d="M0 40L22 8H44" fill="none" stroke="#fff" stroke-width="10"/></svg><a href="#${m.id}"><span class="patch${done(m) ? " done" : ""}">${m.n}</span><span>${m.title}${done(m) ? '<span class="skip">, passed</span>' : ""}</span></a></li>`).join("")}</ol></nav></div></section>
+    <ol class="route">${COURSE.map(m => `<li${m === here ? ' class="here"' : ""}><svg viewBox="0 0 44 46" aria-hidden="true"><path d="M0 40L22 8H44" fill="none" stroke="#fff" stroke-width="10"/></svg><a href="#${m.id}"><span class="patch${done(m) ? " done" : ""}">${m.n}</span><span class="to">${m.title}${done(m) ? '<span class="vh">, passed</span>' : m === here ? '<span class="vh">, next</span>' : ""}</span></a></li>`).join("")}</ol></nav></div></section>
     <section class="home2 wrap" id="levels"><h2>Choose how far to go</h2><div class="two2 three">
       <div><h3>The ideas</h3><p>Plain English and labs you can play with. You need no background, and you could stop here and still hold your own in most conversations about AI.</p><button type="button" data-lv="ideas"></button></div>
       <div><h3>The technical layer</h3><p>The maths, a short program with its real output, the papers behind it and the questions nobody has settled. It's written for someone starting a technical job at an AI company.</p><button type="button" data-lv="technical"></button></div>
@@ -39,7 +41,7 @@ function home() {
     <section class="home2 wrap"><h2>A pace you can keep</h2><div class="two2 three"><div class="pace"><b>2 hours</b><p>a week for the core: labs, reading, the check and your recall cards.</p></div><div class="pace"><b>1 hour</b><p>a week for practice: the program, a real task, or the <a href="#project">year-long project</a>.</p></div><div class="pace"><b>1 to 2 hours</b><p>a week for Level 400, only if you want it.</p></div></div>
       <p style="margin-top:22px;max-width:66ch">That is 48 weeks of work. The other four are free, one at the end of each quarter, to catch up or rest. You can start in any month, and each one says what it builds on. Track it all on the <a href="#progress">progress page</a>.</p></section>
     <section class="home2 wrap"><h2>Build something as you go</h2><p style="max-width:66ch">The optional project grows one assistant from January's bare model to December's release decision. You get a starter pack with a messy handbook, test questions and a pretend booking system.</p><div class="row" style="margin-top:18px"><a class="btn" href="#project">See the project</a></div></section>
-    <section class="home2 wrap"><h2>Go straight to a lab</h2><div class="labs">${COURSE.map(m => `<div><h3><span class="patch${done(m) ? " done" : ""}">${m.n}</span>${m.title}</h3><ul>${labsOf(m).map(s => `<li><a href="#lab-${s.lab}">${s.lt}</a></li>`).join("")}</ul></div>`).join("")}</div></section>`;
+    <section class="home2 wrap"><h2>Go straight to a lab</h2><div class="labs">${COURSE.map(m => { const h = `<h3><span class="patch${done(m) ? " done" : ""}">${m.n}</span>${m.title}</h3>`, l = `<ul>${labsOf(m).map(s => `<li><a href="#lab-${s.lab}">${s.lt}</a></li>`).join("")}</ul>`; return small ? `<details${m === here ? " open" : ""}><summary>${h}</summary>${l}</details>` : `<div>${h}${l}</div>`; }).join("")}</div></section>`;
   levels();
 }
 // Buttons that choose a level, on the home page and at the top of each month.
@@ -101,12 +103,15 @@ function advanced(m, program) {
   tally();
 }
 
+// The bars that count down to a motorway exit: one for each question left, then the month's number in yellow.
+const countdown = (left, n) => left ? `<svg viewBox="0 0 64 100"><rect width="64" height="100" rx="9" fill="#0a4fa3"/><rect x="5" y="5" width="54" height="90" rx="5" fill="none" stroke="#fff" stroke-width="3"/>${[...Array(left).keys()].map(i => `<path d="M14 ${72 - i * 23}L50 ${56 - i * 23}V${68 - i * 23}L14 ${84 - i * 23}z" fill="#fff"/>`).join("")}</svg>` : `<span class="patch done">${n}</span>`;
+
 function lesson(m) {
   const nx = COURSE[m.n], pv = COURSE[m.n - 2], jump = NAMES(m), core = ["p-ideas", "p-focus", "p-depth", "p-check", "p-judge", "p-explain"].reduce((a, k) => a + (k === "p-focus" && !m.focus.length ? 0 : Times[k](m)), 0);
-  main.innerHTML = `<section class="jh"><div class="wrap"><div class="row" style="flex-wrap:nowrap"><span class="patch${done(m) ? " done" : ""}" id="jp" aria-hidden="true">${m.n}</span><h1 tabindex="-1">${m.title}</h1></div><p>${m.lead}</p>
-      <div class="outs"><div><h2>By the end you can</h2><ul>${m.can.map(c => `<li>${c}</li>`).join("")}</ul></div><div><h2>What it builds on</h2><p>${m.need}</p></div></div>
-      <div class="lvl"><p>On this page: ${long(core)} of core reading and labs, ${long(Times["p-tech"](m))} for the technical layer and ${long(Times["p-adv"](m))} for Level 400.</p><div class="row" role="group" aria-label="Open months at"><span>Open months at</span>${Object.entries(LEVELS).map(([k, v]) => `<button type="button" data-lv="${k}">${v[0]}</button>`).join("")}</div></div></div></section>
-    <div class="jump"><div class="wrap scroll">${jump.map(j => `<button type="button" data-to="${j[0]}">${j[1]}</button>`).join("")}</div></div>
+  main.innerHTML = `<section class="jh"><div class="wrap jm"><div><div class="row"><span class="patch${done(m) ? " done" : ""}" id="jp" aria-hidden="true">${m.n}</span><h1 tabindex="-1">${m.title}</h1></div><p>${m.lead}</p>
+      <div class="lvl"><p id="lvq">Open every month at</p><div class="seg" role="group" aria-labelledby="lvq">${[core, Times["p-tech"](m), Times["p-adv"](m)].map((t, i) => { const [k, v] = Object.entries(LEVELS)[i]; return `<button type="button" data-lv="${k}"><span>${v[0]}</span><small>${long(t)}</small></button>`; }).join("")}</div></div></div>
+      <div class="outs"><div><h2>By the end you can</h2><ul>${m.can.map(c => `<li>${c}</li>`).join("")}</ul></div><div><h2>What it builds on</h2><p>${m.need}</p></div></div></div></section>
+    <div class="jump"><div class="wrap scroll" id="jump"><button type="button" id="up" aria-label="Back to the top of ${m.month}, ${m.title}"><span class="patch">${m.n}</span></button>${jump.map(j => `<button type="button" data-to="${j[0]}">${j[1]}</button>`).join("")}</div></div>
     <div class="wrap" id="p-ideas"><div class="tmw">${time(m, "p-ideas")}</div>${m.sections.map(s => `<section class="les${s.wide ? " wide" : ""}"><div class="txt"><h2>${s.h}</h2>${s.p}</div>${labBox(s)}</section>`).join("")}</div>
     ${m.focus.length ? `<section class="wrap foc" id="p-focus"><div class="tmw">${time(m, "p-focus")}</div>${m.focus.map(f => `<div class="fx${f.lab && f.t ? "" : " one"}"><div class="txt"><h2>${f.h}</h2>${f.p}</div>${f.t ? cells(f.t) : ""}${f.lab && !f.t ? labBox(f) : ""}<div class="txt aft">${f.after}${f.src ? `<ul class="src">${f.src.map(link).join("")}</ul>` : ""}</div>${f.lab && f.t ? labBox(f) : ""}</div>`).join("")}</section>` : ""}
     <section class="band" id="p-depth"><div class="wrap check"><h2>More depth</h2>${time(m, "p-depth")}<div class="cols">${m.more.map(d => `<div><h3>${d[0]}</h3><p>${d[1]}</p></div>`).join("")}</div></div></section>
@@ -121,7 +126,7 @@ function lesson(m) {
       <h3 class="ah">Papers</h3><ul class="src">${m.adv.papers.map(p => link([p[0], A + p[1]])).join("")}</ul></details></section>
     <section class="band" id="p-plan"><div class="wrap check"><h2>Your four weeks</h2><div class="parts four">${m.weeks.map((w, i) => check(`it_${m.id}_${i}`, `<b>Week ${i + 1}</b><br>${w}`, Store.get(`it_${m.id}_${i}`, false))).join("")}</div>
       <p style="max-width:72ch">Plan on two hours a week for this page and your recall cards, and one for practice. ${m.n % 3 ? "" : `<b>After ${m.month}, take a catch-up week.</b> Nothing new is planned for it, so finish what slipped or rest.`}</p><p style="max-width:72ch">Building <a href="#project/pj-${m.id}">the year-long project</a>? This month: ${m.project[0].charAt(0).toLowerCase() + m.project[0].slice(1)}.</p></div></section>
-    <section class="wrap check" id="p-check"><h2>Check yourself</h2>${time(m, "p-check")}<p id="qstat" role="status"></p>${m.quiz.map((q, i) => `<div class="q"><h3>${q.q}</h3><div id="q${i}"></div></div>`).join("")}</section>
+    <section class="wrap check" id="p-check"><div class="cd"><div id="count" aria-hidden="true"></div><div><h2>Check yourself</h2>${time(m, "p-check")}<p id="qstat" class="say" role="status"></p></div></div>${m.quiz.map((q, i) => `<div class="q"><h3>${q.q}</h3><div id="q${i}"></div></div>`).join("")}</section>
     <section class="band" id="p-judge"><div class="wrap check"><h2>Judgement call</h2>${time(m, "p-judge")}<p class="case">${m.judge.s}</p><p class="note">There is no single right answer, and it doesn't count towards passing the month.</p><div id="jb" class="jud"></div></div></section>
     <section id="p-explain"><div class="wrap check"><h2>Explain it back</h2>${time(m, "p-explain")}<div class="explain"><p><label for="ex">${m.explain.ask}</label></p><textarea id="ex" rows="7"></textarea>
       <div class="row"><button type="button" class="pri" id="cmp">Compare with the key points</button><button type="button" id="ask">Copy a marking prompt</button></div><div id="pts" role="status"></div><p class="note">The marking prompt works in any AI assistant. It contains your answer and the key points.</p></div></div></section>
@@ -130,12 +135,13 @@ function lesson(m) {
   // One broken lab must not take the lesson down with it.
   labsOf(m).forEach(s => { const b = main.querySelector(`#lab-${s.lab} .box`); try { Labs[s.lab](b); } catch (e) { console.error(s.lab, e); b.textContent = "This lab didn't load. Refresh the page to try again."; } });
   main.querySelectorAll("[data-to]").forEach(b => b.onclick = () => jumpTo(b.dataset.to));
+  $("up").onclick = () => { scrollTo(0, 0); main.querySelector("h1").focus({ preventScroll: true }); };
   levels(true); judgement(m); $("dn").onclick = () => save(`${m.n}-${m.id}-notes.md`, notes(m));
   main.querySelectorAll("[id^=it_]").forEach(c => c.onchange = () => Store.put(c.id, c.checked));
   const program = (file, code, out) => { const get = x => fetch(`code/${file}.${x}`).then(r => r.ok ? r.text() : Promise.reject(r.status)); Promise.all([get("py"), get("txt")]).then(([p, o]) => { if (page === m.id) { $(code).textContent = p; $(out).textContent = o; } }, () => { if (page === m.id) $(code).textContent = "The program didn't load. Use the link to open it."; }); };
   program(m.code[0], "cd", "co"); advanced(m, program);
   $("ccp").onclick = e => copy($("cd").textContent, e.currentTarget);
-  const status = () => { const k = m.quiz.filter((_, i) => Store.get(`q_${m.id}_${i}`, false)).length; $("qstat").textContent = k === m.quiz.length ? "Passed. Its recall cards are in your deck." : `${k} of ${m.quiz.length} answered correctly.`; $("jp").classList.toggle("done", done(m)); nav(); };
+  const status = () => { const k = m.quiz.filter((_, i) => Store.get(`q_${m.id}_${i}`, false)).length; $("qstat").textContent = k === m.quiz.length ? "Passed. Its recall cards are in your deck." : `${k} of ${m.quiz.length} answered correctly.`; $("count").innerHTML = countdown(m.quiz.length - k, m.n); ["jp", "up"].forEach(x => { const b = $(x); (b.querySelector(".patch") || b).classList.toggle("done", done(m)); }); nav(); };
   m.quiz.forEach((q, i) => choice($("q" + i), q.a, ok => { if (ok) { Store.put(`q_${m.id}_${i}`, true); status(); } }));
   status();
   const ex = $("ex"), key = "ex_" + m.id, early = () => { if (ex.value.trim().length >= 40) return false; $("pts").innerHTML = `<p class="say">Write a few sentences first. Struggling to recall it is what makes it stick.</p>`; return true; };
@@ -183,14 +189,24 @@ function route(e) {
   if (m) place(m);
 }
 // Remembers the section in view, for the Resume button.
+const section = m => { let at = "p-ideas"; NAMES(m).forEach(([id]) => { const x = $(id); if (x && x.getBoundingClientRect().top < innerHeight * .4) at = id; }); return at; };
+// Marks the section in view on the bar, and keeps it in sight when the bar is wider than the screen.
+function mark(m = COURSE.find(x => x.id === page)) {
+  const bar = $("jump"); if (!m || !bar) return; const b = bar.querySelector(`[data-to="${section(m)}"]`); if (b.hasAttribute("aria-current")) return;
+  bar.querySelectorAll("[aria-current]").forEach(x => x.removeAttribute("aria-current")); b.setAttribute("aria-current", "true"); bar.scrollLeft = b.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2;
+}
 function place(m = COURSE.find(x => x.id === page)) {
-  if (!m) return; let at = "p-ideas"; NAMES(m).forEach(([id]) => { const x = $(id); if (x && x.getBoundingClientRect().top < innerHeight * .4) at = id; });
+  if (!m) return; const at = section(m); mark(m);
   const was = Store.get("last"); if (!was || was.m !== m.id || was.s !== at) Store.put("last", { m: m.id, s: at });
 }
-let wait; addEventListener("scroll", () => { clearTimeout(wait); wait = setTimeout(place, 250); }, { passive: true });
+let wait, tick; addEventListener("scroll", () => { if (!tick) tick = requestAnimationFrame(() => { tick = 0; mark(); }); clearTimeout(wait); wait = setTimeout(place, 250); }, { passive: true });
 Store.onFail(bad => { $("nosave").innerHTML = bad ? `<p class="wrap"><b>Your progress isn't being saved.</b> This browser is blocking storage or has run out of space. You can carry on, but copy a backup from the <a href="#progress">progress page</a> before you close this tab.</p>` : ""; });
 Store.check();
 $("skip").onclick = e => { e.preventDefault(); main.focus(); };
+// The menu on small screens closes after a choice, a tap elsewhere or Escape.
+const shut = focus => { const d = document.querySelector(".menu[open]"); if (d) { d.open = false; if (focus) d.querySelector("summary").focus(); } };
+addEventListener("click", e => { if (!e.target.closest(".menu") || e.target.closest(".menu a")) shut(); });
+addEventListener("keydown", e => { if (e.key === "Escape") shut(true); });
 addEventListener("hashchange", route);
 route();
 }
