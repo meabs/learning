@@ -78,3 +78,47 @@ Labs.build = el => sorter(el, [
   ["Help call staff find the right policy page while they talk. They read it before answering.", 0, "It saves time on each call, and a trained person sees every result."],
   ["\"We need an AI strategy, so build a chatbot for the website.\" Nobody can say what visitors struggle with.", 2, "There's no problem to solve yet. Spend a week reading what visitors ask."],
   ["Sort 3,000 open comments from a survey into themes, with a person checking a sample.", 0, "It needs an understanding of meaning, a sample shows the error rate, and a wrong label is cheap."]], ["Try AI", "Ordinary software", "Not yet"], "Pick an AI idea from your own work and do the sum above for it, with checking time included.");
+Labs.contract = el => sorter(el, [
+  ["\"We may update the underlying model at any time to improve the service.\"", 1, "Your tests would stop meaning anything overnight. Ask for notice, and a period when both versions run."],
+  ["\"Customer content is not used to train models and is deleted within 30 days.\"", 0, "It's clear and has a time limit. Check that the same holds for the companies they rely on, and for their logs."],
+  ["\"The customer owns all output.\" The sales team adds: \"so you'll have copyright in it\".", 1, "The first part is normal. The second depends on the law and on how much a person contributed."],
+  ["\"We will defend claims that an output infringes copyright, unless you turned off our filters or changed the output.\"", 0, "It covers outputs, and the exceptions are usual ones. Make sure your own process stays inside them."],
+  ["\"Accuracy of 98%, as measured by our internal tests.\"", 1, "Whose cases, and what counts as right? Ask for a trial on yours, with payment tied to the result."],
+  ["\"We will tell you about a security incident that affects your data within 48 hours.\"", 0, "That's a firm promise with a time. Check that it fits your own reporting deadlines."],
+  ["\"On termination, data is available for export in our own format for seven days.\"", 1, "Leaving needs longer, and a format that others can open. Agree it now, while they still want the sale."]], ["Accept", "Ask for a change"], "Find the terms for an AI tool you use. How many of the seven points above do they answer?");
+
+// Invented lending scores. Each group has good and bad applicants, with scores spread around a mean. Group B's good applicants score lower for the same record.
+Labs.fair = el => {
+  const G = [["Group A", 800, 64, 40, 13], ["Group B", 700, 56, 40, 15]];
+  const above = (x, mean, sd) => { const z = (x - mean) / sd / Math.SQRT2, t = 1 / (1 + .3275911 * Math.abs(z)), e = 1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - .284496736) * t + .254829592) * t * Math.exp(-z * z); return .5 * (1 - (z < 0 ? -e : e)); };
+  const at = (g, cut) => { const good = g[1] * above(cut, g[2], g[4]), bad = (1000 - g[1]) * above(cut, g[3], g[4]); return [(good + bad) / 10, 100 * (1 - good / g[1]), 100 * bad / (good + bad)]; };
+  const M = ["Approved", "Good payers refused", "Approved, but don't repay"];
+  el.innerHTML = `<div class="ctl">${range("fa", "Group A needs a score of", 30, 70, 1, 50)}${range("fb", "Group B needs a score of", 30, 70, 1, 50)}</div><div class="row"><button type="button" data-f="0">Same approval rate</button><button type="button" data-f="1">Same share of good payers refused</button><button type="button" data-f="2">Same share who don't repay</button></div><div id="fm"></div><p class="say" role="status"></p><p class="note">Invented figures. In group A 800 of 1,000 would repay, and in group B 700. Good payers in group B score lower, because the lender holds less history on them. Measures match when they are within 2 points.</p>`;
+  const show = () => {
+    const a = at(G[0], num(el, "fa")), b = at(G[1], num(el, "fb")), ok = a.map((x, i) => Math.abs(x - b[i]) <= 2), n = ok.filter(Boolean).length;
+    out(el, "fa", num(el, "fa")); out(el, "fb", num(el, "fb"));
+    el.querySelector("#fm").innerHTML = M.map((t, i) => `<h4 class="fh">${t}<span class="${ok[i] ? "ok" : "bad"}">${ok[i] ? "matches" : `${Math.round(Math.abs(a[i] - b[i]))} points apart`}</span></h4><div class="bars">${[a, b].map((x, k) => `<div class="bar"><span>${G[k][0]}</span><span class="t"><i class="${k ? "y" : "b"}" style="width:${x[i]}%"></i></span><b>${Math.round(x[i])}%</b></div>`).join("")}</div>`).join("");
+    el.querySelector(".say").textContent = n === 0 ? "None of the three match." + (num(el, "fa") === num(el, "fb") ? " One rule for everyone isn't the same as equal results." : "") : `${n} of 3 match${n > 1 ? "" : "es"}. ${n === 1 ? "Now try to fix another without losing this one." : "Look at what it cost the third."} You have to choose which matters most here.`;
+  };
+  el.querySelectorAll("[data-f]").forEach(x => x.onclick = () => { const i = +x.dataset.f, want = at(G[0], num(el, "fa"))[i]; let best = 30; for (let c = 30; c <= 70; c++) if (Math.abs(at(G[1], c)[i] - want) < Math.abs(at(G[1], best)[i] - want)) best = c; el.querySelector("#fb").value = best; show(); });
+  el.oninput = show; show();
+};
+
+// The model's click is assumed to land 4 pixels off in the picture it was given. That error grows when the picture is scaled back up to the screen.
+Labs.screen = el => {
+  const W = 2560, H = 1440, OFF = 4, X = 1500, Y = 900;
+  el.innerHTML = `<div class="ctl">${range("sw", "Width of the picture it sees", 640, 2560, 128, 640)}${range("sb", "Height of the Save button on the screen", 16, 80, 4, 24)}</div><div class="row flat">${check("ss", "Scale its answer back up to the screen", false)}${check("sz", "Let it zoom in on a quarter of the screen first", false)}</div><div id="sv"></div><p class="say" role="status"></p><p class="note">Assumes that the click lands 4 pixels off in the picture. Tokens follow one provider's rule of one for each 28 by 28 square. Zooming takes a second picture.</p>`;
+  const show = () => {
+    const w = num(el, "sw"), h = num(el, "sb"), back = on(el, "ss"), zoom = on(el, "sz"), k = W / w / (zoom ? 2 : 1), pic = Math.ceil(w / 28) * Math.ceil(w * H / W / 28), tokens = pic * (zoom ? 2 : 1), bw = h * 3.2;
+    const x = back ? X : X / k, y = back ? Y + OFF * k : Y / k, off = OFF * k, hit = Math.abs(x - X) <= bw / 2 && Math.abs(y - Y) <= h / 2;
+    out(el, "sw", w.toLocaleString("en-GB") + " px"); out(el, "sb", h + " px");
+    // Two views: the whole screen, and the button close up.
+    const s = 200 / Math.max(120, h * 4), near = Math.abs(x - X) < 160 && Math.abs(y - Y) < 90;
+    const cross = (cx, cy, r) => `<path d="M${cx - r} ${cy}H${cx + r}M${cx} ${cy - r}V${cy + r}" stroke="var(--red)" stroke-width="${r / 3.2}" fill="none"/>`;
+    el.querySelector("#sv").innerHTML = `<div class="views"><div><p class="note">The whole screen</p><svg class="plot" viewBox="0 0 400 225" role="img" aria-label="${hit ? "The click lands on the button" : "The click misses the button"}"><rect x="1" y="1" width="398" height="223" rx="6" fill="var(--card)" stroke="var(--line)" stroke-width="2"/><rect x="${X / W * 400 - bw / 12.8}" y="${Y / W * 400 - h / 12.8}" width="${bw / 6.4}" height="${h / 6.4}" rx="1" fill="var(--link)"/>${cross(x / W * 400, y / W * 400, 9)}</svg></div>
+      <div><p class="note">${near ? "The button, close up" : "Close up: no click here"}</p><svg class="plot" viewBox="0 0 220 225" aria-hidden="true"><rect x="1" y="1" width="218" height="223" rx="6" fill="var(--card)" stroke="var(--line)" stroke-width="2"/><rect x="${110 - Math.min(bw * s, 200) / 2}" y="${112 - h * s / 2}" width="${Math.min(bw * s, 200)}" height="${h * s}" rx="4" fill="var(--link)"/>${near ? cross(110 + (x - X) * s, 112 + (y - Y) * s, 12) : ""}</svg></div></div>`;
+    const m = el.querySelector(".say"); m.className = "say " + (hit ? "ok" : "bad");
+    m.textContent = `${hit ? "It hits the button." : back ? `It misses. In the picture it was 4 pixels out, which is ${Math.round(off)} on the real screen.` : k === 1 ? "It hits the button." : "It misses by a long way. It answered in the picture's pixels, and your code used them as the screen's."} Each step costs about ${tokens.toLocaleString("en-GB")} tokens to look at.`;
+  };
+  el.oninput = show; show();
+};

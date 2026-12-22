@@ -268,3 +268,5 @@ mark{background:var(--yellow);color:#000;padding:1px 2px}
 .steps>li,.cols>div,.two2.three>div{display:grid;grid-row:span 2;grid-template-rows:subgrid;row-gap:0;align-content:start}.steps>li>h3,.cols>div>h3{align-self:start}
 #levels .three>div{grid-row:span 3}.three>div{justify-items:start}
 input[type=number],input[type=date],select{height:48px}
+.fh{display:flex;justify-content:space-between;gap:12px;margin:18px 0 6px;font-size:16px}#fm .bar{grid-template-columns:74px minmax(0,1fr) 48px}
+.views{display:grid;grid-template-columns:minmax(0,400fr) minmax(0,220fr);gap:14px;align-items:end}.views .note{margin-bottom:6px;line-height:1.25}
