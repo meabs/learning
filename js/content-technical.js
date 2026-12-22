@@ -2,7 +2,7 @@
 // Programs live in /code and their saved output beside them, so the page always shows code that has been run.
 const A = "https://arxiv.org/abs/";
 const TECH = {
-models: { can: ["Derive the gradient of a single neuron and check it numerically", "Explain cross-entropy loss, softmax and temperature with real numbers", "Say what scaling laws predict, and what they don't"], need: "School algebra. The code assumes you can read basic Python.",
+models: { can: ["Derive the gradient of a single neuron and check it numerically", "Explain cross-entropy loss, softmax and temperature with real numbers", "Say what scaling laws predict, and what they don't"], need: "Nothing, for the steps and the labs. The technical layer uses school algebra and basic Python.",
   maths: [
   ["Cross-entropy: the loss behind language models", "<p>If the model gives the correct next token probability <i>p</i>, the loss for that token is</p><p class='eq'>loss = −ln(p)</p><p>At p = 0.9 the loss is 0.11, and at p = 0.01 it is 4.61, so confident mistakes are punished hardest. Averaged over a text, e<sup>loss</sup> is called <b>perplexity</b>: roughly how many equally likely options the model was choosing between. A loss of 3.0 is a perplexity of about 20.</p>"],
   ["Softmax and temperature", "<p class='eq'>p<sub>i</sub> = e<sup>z<sub>i</sub>/T</sup> ÷ Σ<sub>j</sub> e<sup>z<sub>j</sub>/T</sup></p><p>Only differences between scores matter. If two tokens differ by 2, the first is e² ≈ 7.4 times likelier at T = 1, 55 times at T = 0.5 and 2.7 times at T = 2. The gradient of cross-entropy with respect to the scores is just <b>p − y</b>: what the model predicted, minus what happened.</p>"],

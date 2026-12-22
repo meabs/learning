@@ -8,9 +8,9 @@ const cards = () => COURSE.flatMap(m => m.cards.map((c, i) => ({ key: `c_${m.id}
 const due = () => cards().filter(c => { const s = Store.get(c.key); return s ? s[1] <= Date.now() : done(c.m); });
 const labsOf = m => [...m.sections, ...m.focus.filter(f => f.lab)], LT = COURSE.flatMap(m => labsOf(m).map(s => [s.lab, m.id]));
 // The chosen level decides where a month opens. The place last read is saved as {m: month, s: section}.
-const LEVELS = { ideas: ["The ideas", "p-ideas"], technical: ["The technical layer", "p-tech"], expert: ["Level 400", "p-adv"] };
+const LEVELS = { ideas: ["The ideas", "p-walk"], technical: ["The technical layer", "p-tech"], expert: ["Level 400", "p-adv"] };
 const level = () => LEVELS[Store.get("level")] ? Store.get("level") : "ideas";
-const NAMES = m => [["p-ideas", "Labs"], ...(m.focus.length ? [["p-focus", "In focus"]] : []), ["p-depth", "More depth"], ["p-tech", "Technical layer"], ["p-adv", "Level 400"], ["p-plan", "Four-week plan"], ["p-check", "Check"], ["p-judge", "Judgement call"], ["p-explain", "Explain it back"], ["p-more", "Watch and read"]];
+const NAMES = m => [["p-walk", "Step by step"], ["p-ideas", "Labs"], ...(m.focus.length ? [["p-focus", "In focus"]] : []), ["p-depth", "More depth"], ["p-tech", "Technical layer"], ["p-adv", "Level 400"], ["p-plan", "Four-week plan"], ["p-check", "Check"], ["p-judge", "Judgement call"], ["p-explain", "Explain it back"], ["p-more", "Watch and read"]];
 const time = (m, id) => `<p class="note tm">About ${long(Times[id](m))}</p>`;
 const thisMonth = () => new Date().getFullYear() === YEAR ? COURSE[new Date().getMonth()] : null;
 const piece = s => `<li><a href="${s[1]}">${s[0]}</a><span class="by">${s[2]}</span>${s[3]}.</li>`;
@@ -108,12 +108,13 @@ function advanced(m, program) {
 const countdown = (left, n) => left ? `<svg viewBox="0 0 64 100"><rect width="64" height="100" rx="9" fill="#0a4fa3"/><rect x="5" y="5" width="54" height="90" rx="5" fill="none" stroke="#fff" stroke-width="3"/>${[...Array(left).keys()].map(i => `<path d="M14 ${72 - i * 23}L50 ${56 - i * 23}V${68 - i * 23}L14 ${84 - i * 23}z" fill="#fff"/>`).join("")}</svg>` : `<span class="patch done">${n}</span>`;
 
 function lesson(m) {
-  const nx = COURSE[m.n], pv = COURSE[m.n - 2], jump = NAMES(m), core = ["p-ideas", "p-focus", "p-depth", "p-check", "p-judge", "p-explain"].reduce((a, k) => a + (k === "p-focus" && !m.focus.length ? 0 : Times[k](m)), 0);
+  const nx = COURSE[m.n], pv = COURSE[m.n - 2], jump = NAMES(m), core = ["p-walk", "p-ideas", "p-focus", "p-depth", "p-check", "p-judge", "p-explain"].reduce((a, k) => a + (k === "p-focus" && !m.focus.length ? 0 : Times[k](m)), 0);
   main.innerHTML = `<section class="jh"><div class="wrap jm"><div><div class="row"><span class="patch${done(m) ? " done" : ""}" id="jp" aria-hidden="true">${m.n}</span><h1 tabindex="-1">${m.title}</h1></div><p>${m.lead}</p>
       <div class="lvl"><p id="lvq">Open every month at</p><div class="seg" role="group" aria-labelledby="lvq">${[core, Times["p-tech"](m), Times["p-adv"](m)].map((t, i) => { const [k, v] = Object.entries(LEVELS)[i]; return `<button type="button" data-lv="${k}"><span>${v[0]}</span><small>${long(t)}</small></button>`; }).join("")}</div></div></div>
       <div class="outs"><div><h2>By the end you can</h2><ul>${m.can.map(c => `<li>${c}</li>`).join("")}</ul></div><div><h2>What it builds on</h2><p>${m.need}</p></div></div></div></section>
     <div class="jump"><div class="wrap scroll" id="jump"><button type="button" id="up" aria-label="Back to the top of ${m.month}, ${m.title}"><span class="patch">${m.n}</span></button>${jump.map(j => `<button type="button" data-to="${j[0]}">${j[1]}</button>`).join("")}</div></div>
-    <div class="wrap" id="p-ideas"><div class="tmw">${time(m, "p-ideas")}</div>${m.sections.map(s => `<section class="les${s.wide ? " wide" : ""}"><div class="txt"><h2>${s.h}</h2>${s.p}</div>${labBox(s)}</section>`).join("")}</div>
+    <section class="wrap" id="p-walk"><div class="wkh"><h2>Step by step</h2>${time(m, "p-walk")}<p>${m.walk.intro}</p></div><ol class="walk">${m.walk.steps.map((s, i) => `<li><div class="txt"><h3><span>${i + 1}.</span> ${s[0]}</h3><p>${s[1]}</p>${s[4] ? `<p><a href="#lab-${s[4]}">Try it in the lab: ${m.sections.find(x => x.lab === s[4]).lt.replace(/^./, c => c.toLowerCase())}</a></p>` : ""}</div><div class="pic" role="img" aria-label="${s[3].replace(/"/g, "&quot;")}">${s[2]}</div></li>`).join("")}</ol></section>
+    <div class="labband"><div class="wrap" id="p-ideas"><h2>Try it yourself</h2><div class="tmw">${time(m, "p-ideas")}</div>${m.sections.map(s => `<section class="les${s.wide ? " wide" : ""}"><div class="txt"><h2>${s.h}</h2>${s.p}</div>${labBox(s)}</section>`).join("")}</div></div>
     ${m.focus.length ? `<section class="wrap foc" id="p-focus"><div class="tmw">${time(m, "p-focus")}</div>${m.focus.map(f => `<div class="fx${f.lab && f.t ? "" : " one"}"><div class="txt"><h2>${f.h}</h2>${f.p}</div>${f.t ? cells(f.t) : ""}${f.lab && !f.t ? labBox(f) : ""}<div class="txt aft">${f.after}${f.src ? `<ul class="src">${f.src.map(link).join("")}</ul>` : ""}</div>${f.lab && f.t ? labBox(f) : ""}</div>`).join("")}</section>` : ""}
     <section class="band" id="p-depth"><div class="wrap check"><h2>More depth</h2>${time(m, "p-depth")}<div class="cols">${m.more.map(d => `<div><h3>${d[0]}</h3><p>${d[1]}</p></div>`).join("")}</div></div></section>
     <section class="wrap check" id="p-tech"><h2>The technical layer</h2>${time(m, "p-tech")}<div class="cols">${m.maths.map(d => `<div class="mth"><h3>${d[0]}</h3><div>${d[1]}</div></div>`).join("")}</div>
@@ -194,12 +195,12 @@ function route(e) {
   nav();
   document.title = (m ? m.title + ", " : want === "map" ? "" : main.querySelector("h1").textContent + ", ") + "A year of AI";
   const to = lab ? h : sub && /^p[-j]/.test(sub) && $(sub) ? sub : m && level() !== "ideas" ? LEVELS[level()][1] : null;
-  if (to && to !== "p-ideas") { const go = () => jumpTo(to); go(); requestAnimationFrame(go); if (e) { const t = $(to).querySelector("h1,h2,h3,summary"); if (t.tagName !== "SUMMARY") t.tabIndex = -1; t.focus({ preventScroll: true }); } }
+  if (to && to !== "p-walk") { const go = () => jumpTo(to); go(); requestAnimationFrame(go); if (e) { const t = $(to).querySelector("h1,h2,h3,summary"); if (t.tagName !== "SUMMARY") t.tabIndex = -1; t.focus({ preventScroll: true }); } }
   else if (e) { scrollTo(0, 0); main.querySelector("h1").focus({ preventScroll: true }); }
   if (m) place(m);
 }
 // Remembers the section in view, for the Resume button.
-const section = m => { let at = "p-ideas"; NAMES(m).forEach(([id]) => { const x = $(id); if (x && x.getBoundingClientRect().top < innerHeight * .4) at = id; }); return at; };
+const section = m => { let at = "p-walk"; NAMES(m).forEach(([id]) => { const x = $(id); if (x && x.getBoundingClientRect().top < innerHeight * .4) at = id; }); return at; };
 // Marks the section in view on the bar, and keeps it in sight when the bar is wider than the screen.
 function mark(m = COURSE.find(x => x.id === page)) {
   const bar = $("jump"); if (!m || !bar) return; const b = bar.querySelector(`[data-to="${section(m)}"]`); if (b.hasAttribute("aria-current")) return;

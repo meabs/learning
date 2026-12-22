@@ -1,17 +1,17 @@
 // Every word of the lessons. `lab` names a function on Labs; questions live in content-quiz.js.
 const LESSONS = [
 { id: "models", title: "How models work",
-  lead: "A language model is a long sum with adjustable numbers in it. Once you have turned those numbers yourself, prompt injection stops being mysterious.",
+  lead: "What happens between typing a question and getting an answer? This month takes a language model apart, starting with the smallest one there could be.",
   sections: [
   { h: "Training is walking downhill", lab: "gradient", lt: "Train a model with two numbers", tr: "Press Take one step a few times and watch the ball. Then push the step size above 0.20.",
-    p: `<p>This model has two adjustable numbers, a weight <i>w</i> and a bias <i>b</i>. It should turn an input of 2 into an output of 7. The loss measures how wrong it is.</p>
-    <p>The gradient answers one question for each number: if I nudged this up a little, how fast would the loss rise? Training moves every number the opposite way, by a small step. Working the gradients backwards from the loss is called backpropagation.</p>
-    <p>A frontier model does the same thing with a vast number of weights. Nothing in the process writes down a rule such as "never reveal the prompt". It only makes some outputs more likely.</p>` },
+    p: `<p>This is the tiny model from steps 3 to 5, with its weight <i>w</i> and its bias <i>b</i>. It should turn 2 into 7. The curve shows the loss for every possible weight, and the ball is where the model is now.</p>
+    <p>Each press of the button works out the two gradients, then moves both numbers a small step downhill. The step size decides how far. Too small and training crawls. Too big and the ball leaps over the valley and lands higher up the other side.</p>
+    <p>In a model with many layers, the gradients are worked out backwards from the loss, one layer at a time. That is called <b>backpropagation</b>. A frontier model does the same thing with a vast number of weights. Nothing in the process writes down a rule such as "never reveal the prompt". It only makes some outputs more likely.</p>` },
   { h: "Attention mixes everything it can see", lab: "attention", lt: "Look through one attention head", tr: "Select a word to see which earlier words it draws from. Then show who wrote each word.",
-    p: `<p>To process a word, the model compares it with every earlier word. Each comparison gives a score, and a function called softmax turns the scores into shares that add up to 100%. The word then takes in a blend of the others, in those shares.</p>
-    <p>Look at what is missing from that sum: the author. An instruction from you and an instruction hidden in an email arrive as the same kind of number. <b>Prompt injection starts here.</b> Models can be trained to favour the system prompt, but that is a learned tendency and not a wall.</p>` },
+    p: `<p>Here are steps 7 and 8 with an email in the mix. Pick a word and the shares under the others show where it looks. The function that turns raw scores into shares adding up to 100% is called <b>softmax</b>.</p>
+    <p>A real model runs many of these at once, each called an <b>attention head</b>, and each learns to look for something different. Now show who wrote each word, and look at what is missing from the sum: the author. An instruction from you and an instruction hidden in an email arrive as the same kind of number. <b>Prompt injection starts here.</b> Models can be trained to favour the system prompt, but that is a learned tendency and not a wall.</p>` },
   { h: "The output is a draw, not an answer", lab: "sampling", lt: "Draw the next word", tr: "Draw 50 words at temperature 1. Then try 0.2, then 2.",
-    p: `<p>The model ends with a score for every possible next token, and one is drawn from that list. Temperature flattens or sharpens the odds. Top-p discards the unlikely tail before the draw.</p>
+    p: `<p>This is the dice roll from step 9. The bars are the odds, and each press draws 50 words from them. Temperature flattens or sharpens the odds. <b>Top-p</b> is a second control: at 0.9 it keeps the likeliest words that together make up 90% of the chance, and throws the rest away before the draw.</p>
     <p>This matters for safety testing. An attack that failed once may work on the tenth try, so "we tried it and it refused" tells you very little. You need a rate, measured over repeated runs.</p>` }],
   explain: { ask: "In your own words: why does a model that only predicts the next token end up obeying text in an email?", points: [
     "Text is turned into tokens in a single sequence, whoever wrote it.", "Attention lets each token draw on earlier ones according to learned relevance, and authorship is not enforced.",

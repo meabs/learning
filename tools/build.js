@@ -2,7 +2,7 @@
 // Run after changing any lesson: node tools/build.js        Add --check to test that the saved pages are current.
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const root = path.join(__dirname, ".."), site = "https://meabs.github.io/learning/", LICENCE = "https://creativecommons.org/licenses/by/4.0/", checking = process.argv.includes("--check"); let stale = 0;
-const code = ["content", "content-more", "content-technical", "content-advanced", "content-quiz", "content-focus", "content-library"].map(f => fs.readFileSync(`${root}/js/${f}.js`, "utf8")).join("\n");
+const code = ["content", "content-more", "content-technical", "content-advanced", "content-quiz", "content-focus", "content-library", "content-steps"].map(f => fs.readFileSync(`${root}/js/${f}.js`, "utf8")).join("\n");
 const { COURSE, GLOSSARY, PROJECT, QUARTERS } = vm.runInNewContext(code + "\n" + fs.readFileSync(root + "/js/content-project.js", "utf8") + "\n;({COURSE,GLOSSARY,PROJECT,QUARTERS})");
 const put = (f, text) => { const p = path.join(root, f); if (checking) { if (!fs.existsSync(p) || fs.readFileSync(p, "utf8") !== text) { stale++; console.log("out of date:", f); } } else { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, text); } };
 // Each release gets its own file addresses, so a browser never mixes old files with new ones.
@@ -38,6 +38,8 @@ COURSE.forEach((m, i) => {
   page(m.id + ".html", `${m.title}: ${m.month}, A year of AI`, m.lead, `<section class="jh"><div class="wrap"><h1>${m.title}</h1><p>${m.lead}</p><div class="go"><a class="btn pri" href="../#${m.id}">Open the interactive lesson</a></div></div></section>
 <article class="wrap check doc">
 <h2>By the end you can</h2>${li(m.can)}
+<h2>Step by step</h2><p>${m.walk.intro}</p>
+${m.walk.steps.map((s, i) => `<h3>${i + 1}. ${s[0]}</h3><p>${s[1]}</p><div class="pic" role="img" aria-label="${attr(s[3])}">${s[2]}</div>`).join("\n")}
 ${m.sections.map(s => `<h2>${s.h}</h2>${s.p}<p><a href="../#lab-${s.lab}">Try the lab: ${s.lt.toLowerCase()}</a></p>`).join("\n")}
 ${m.focus.map(f => `<h2>${f.h}</h2>${f.p}${f.t ? table(f.t) : ""}${f.after || ""}${f.lab ? `<p><a href="../#lab-${f.lab}">Try the lab: ${f.lt.toLowerCase()}</a></p>` : ""}`).join("\n")}
 <h2>More depth</h2>${m.more.map(d => `<h3>${d[0]}</h3><p>${d[1]}</p>`).join("\n")}
