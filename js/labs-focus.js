@@ -31,3 +31,50 @@ Labs.split = el => sorter(el, [
   ["The total of an invoice.", 0, "Let a model read the lines from a scan if it must. Let code add them up."],
   ["Whether a photo shows a cracked screen.", 1, "Code can't see it. Send doubtful or expensive cases to a person."],
   ["Whether a payment has already been sent.", 0, "Look it up in the ledger. A model's memory of the conversation isn't a record."]], ["Code", "Model, with a check"], "In a system you know, find one decision that sits on the wrong side.");
+Labs.extract = el => sorter(el, [
+  ["Every field is filled. The line items add up to £640, and the total reads £460.", 1, "The sum exposes a likely misreading. Send back that exact error and try once more."],
+  ["The due date is null, with the status \"not found\". The invoice doesn't show one.", 0, "This is what honest extraction looks like. Your payment rules can supply a default date."],
+  ["The reply stops halfway through the list of items, because it reached the length limit.", 1, "It's incomplete, whatever it holds. Raise the limit or split the document, then run it again."],
+  ["The supplier is \"Northwnd Ltd\". You have a Northwind Ltd and a Northwood Ltd on file.", 2, "Paying the wrong company is costly, and another try would read the same smudge. Ask."],
+  ["The total is £1,284.50. The quoted text is in the document, and the items add up.", 0, "Three independent checks agree. Accept it, and still sample a few by hand."],
+  ["The same page has failed the same check three times. It's a faint photograph.", 2, "Repeating it won't make the photograph clearer. Stop and pass it on."],
+  ["The model quotes \"VAT no. 384 2210 16\", but that text isn't in the document.", 1, "The value was probably invented. Reject it, say why, and allow \"not found\" as an answer."]], ["Accept", "Try again", "Ask a person"], "Think of a form you handle at work. Which field would do most harm if it were wrong and nobody noticed?");
+Labs.data = el => sorter(el, [
+  ["Every customer's documents share one search index. The prompt says to use only the current customer's.", 1, "A prompt can't enforce that. Filter by the customer's identity in code, before the search returns anything."],
+  ["Support chats are kept for 30 days for debugging, with card numbers removed before they are saved.", 0, "There's a purpose, a limit and less sensitive data. Test that the removal works."],
+  ["The contract says \"data stored in the UK\". Nobody has asked where it is processed.", 1, "Storage and processing can be in different places. Get both in writing."],
+  ["Real complaints, names included, are copied into the test set and kept indefinitely.", 1, "Test sets are data stores too. Replace the names, limit access and set a review date."],
+  ["The audit log records the user, the agent, the action, the time and the approval, but not the message.", 0, "It answers \"who did what\" without building another store of private text."],
+  ["Staff use personal accounts on a chat site to summarise contracts.", 1, "Personal accounts often have different terms, and you can't see or delete what was sent. Offer an approved route."],
+  ["The customer's identity comes from their login, and each search is limited to that customer.", 0, "The limit holds however the question is worded."]], ["Ready", "Fix it first"], "Draw the line for one system you use: every place a user's words come to rest, and how long each keeps them.");
+Labs.cause = el => sorter(el, [
+  ["The agent quoted a 24-hour cancellation rule. The trace shows that search returned the 2024 page and missed the current one.", 1, "The model repeated what it was given. Remove or date the old page, and add this question to your search tests."],
+  ["A customer was charged twice. The trace shows a timeout, then the same request sent again.", 2, "The payment tool needs a unique key for each request, so that a repeat acts once."],
+  ["The right page was in the context, and the total was given to the model, but the reply states a different figure.", 0, "Everything it needed was there. Copy such figures in with code, so that it can't happen again."],
+  ["Success fell on Tuesday with no release from you. The provider moved the model's alias to a new version that day.", 3, "Something outside changed. Pin versions, and run your tests whenever one moves."],
+  ["The booking tool returned \"OK\" when the booking had failed, and the agent told the customer it was done.", 2, "The tool lied. Make errors clear, and check the result before telling anybody."],
+  ["Long chats go wrong after 40 messages. The trace shows that the customer's allergy was dropped when the history was shortened.", 1, "The fact never reached the model. Keep facts like this outside the part that gets shortened."],
+  ["Complaints doubled overnight. Quality is steady, but a news story sent five times the usual visitors.", 3, "The system is the same and the traffic isn't. Look at rates as well as counts."]], ["The model", "What it was given", "A tool", "Something outside"], "Only one of the seven was the model. Where would your own logs run out before you could tell?");
+
+// Compares three designs over 1,000 tasks. A small model costs 2 pounds and a large one 20, for all 1,000. The check is wrong about 5% of good answers.
+Labs.route = el => {
+  const price = [.01, .02, .05, .1, .5, 1, 2, 5], pay = v => v < 1 ? Math.round(v * 100) + "p" : "£" + v;
+  el.innerHTML = `<div class="ctl">${range("ra1", "Small model is right", 60, 95, 1, 85)}${range("ra2", "Large model is right", 80, 99, 1, 95)}${range("rc", "Small model's mistakes the check catches", 0, 100, 5, 60)}${range("rw", "Cost of each wrong answer", 0, 7, 1, 4)}</div><div class="bars" id="rb"></div><p class="say" role="status"></p><p class="note">For 1,000 tasks. The small model costs £2 and the large one £20. The check also passes on 5% of the small model's good answers. It assumes the large model does as well on passed-on cases as on the rest, which flatters the cascade.</p>`;
+  const show = () => {
+    const a = num(el, "ra1") / 100, b = num(el, "ra2") / 100, c = num(el, "rc") / 100, w = price[num(el, "rw")];
+    out(el, "ra1", Math.round(a * 100) + "%"); out(el, "ra2", Math.round(b * 100) + "%"); out(el, "rc", Math.round(c * 100) + "%"); out(el, "rw", pay(w));
+    const up = (1 - a) * c + a * .05, D = [["Small only", 2, 1 - a], ["Large only", 20, 1 - b], ["Small, then large", 2 + up * 20, (1 - a) * (1 - c) + up * (1 - b)]].map(d => ({ n: d[0], run: d[1], bad: Math.round(d[2] * 1000), all: d[1] + d[2] * 1000 * w }));
+    const mx = Math.max(...D.map(d => d.all)), best = D.reduce((x, d) => d.all < x.all ? d : x);
+    el.querySelector("#rb").innerHTML = D.map(d => `<div class="bar"><span>${d.n}<br><span class="note">${d.bad} wrong</span></span><span class="t"><i class="b" style="width:${d.run / mx * 100}%"></i><i class="r" style="width:${(d.all - d.run) / mx * 100}%"></i></span><b>£${Math.round(d.all).toLocaleString("en-GB")}</b></div>`).join("") + `<p class="note"><i class="sw b"></i>Running it &nbsp; <i class="sw r"></i>Putting mistakes right</p>`;
+    el.querySelector(".say").textContent = `${best.n} is cheapest, at about £${Math.round(best.all).toLocaleString("en-GB")}. ${best === D[0] ? "Mistakes are cheap here, so a better model isn't worth paying for." : best === D[1] ? "Mistakes cost more than the model does, so pay for quality." : "The check sends on enough of the bad answers to earn its place."}`;
+  };
+  el.oninput = show; show();
+};
+Labs.build = el => sorter(el, [
+  ["Staff retype 400 supplier invoices a week, in dozens of layouts.", 0, "It's frequent and tedious, the layouts vary, and the sums can be checked. A strong place to start."],
+  ["Work out each worker's holiday entitlement from their start date.", 1, "A formula gets this right every time and can be explained to anybody."],
+  ["Automatically reject job applications that don't seem a good fit.", 2, "\"Good fit\" is undefined, the harm is serious and the mistakes stay invisible. Fix how people are chosen first."],
+  ["Send an email when stock falls below ten.", 1, "One rule does it. An agent would add cost and a way to fail."],
+  ["Help call staff find the right policy page while they talk. They read it before answering.", 0, "It saves time on each call, and a trained person sees every result."],
+  ["\"We need an AI strategy, so build a chatbot for the website.\" Nobody can say what visitors struggle with.", 2, "There's no problem to solve yet. Spend a week reading what visitors ask."],
+  ["Sort 3,000 open comments from a survey into themes, with a person checking a sample.", 0, "It needs an understanding of meaning, a sample shows the error rate, and a wrong label is cheap."]], ["Try AI", "Ordinary software", "Not yet"], "Pick an AI idea from your own work and do the sum above for it, with checking time included.");
