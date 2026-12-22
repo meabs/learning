@@ -188,6 +188,8 @@ function place(m = COURSE.find(x => x.id === page)) {
   const was = Store.get("last"); if (!was || was.m !== m.id || was.s !== at) Store.put("last", { m: m.id, s: at });
 }
 let wait; addEventListener("scroll", () => { clearTimeout(wait); wait = setTimeout(place, 250); }, { passive: true });
+Store.onFail(bad => { $("nosave").innerHTML = bad ? `<p class="wrap"><b>Your progress isn't being saved.</b> This browser is blocking storage or has run out of space. You can carry on, but copy a backup from the <a href="#progress">progress page</a> before you close this tab.</p>` : ""; });
+Store.check();
 $("skip").onclick = e => { e.preventDefault(); main.focus(); };
 addEventListener("hashchange", route);
 route();

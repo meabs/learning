@@ -45,7 +45,10 @@ function trackerPage(main, passed) {
   };
   $("te").onclick = e => { const b = e.target.closest("[data-k]"); if (b) { Store.put(b.dataset.k, null); $("tm").textContent = "Entry removed."; show(); } };
   $("bk").onclick = e => { $("bi").value = Store.backup(); copy(Store.backup(), e.currentTarget); $("bm").textContent = "The same text is in the box below, in case copying is blocked."; };
-  $("br2").onclick = () => { const n = Store.restore($("bi").value); $("bm").textContent = n < 0 ? "That isn't a complete backup. Copy the whole text and try again." : n ? `Restored ${n} item${n > 1 ? "s" : ""}.` : "Everything in that backup is already here."; if (n > 0) show(); };
+  $("br2").onclick = () => { const r = Store.restore($("bi").value), items = n => `${n} item${n > 1 ? "s" : ""}`;
+    $("bm").textContent = !r ? "That isn't a complete backup. Copy the whole text and try again." : (r.changed ? `Restored ${items(r.changed)}.` : r.skipped ? "Nothing was restored." : "Everything in that backup is already here.") + (r.skipped ? ` Left out ${items(r.skipped)} that this course doesn't recognise.` : "") + (r.saved ? "" : " This browser couldn't save them, so they will go when you close the page.");
+    if (r && r.changed) { $("tg").value = Store.get("goal", 3); show(); }
+  };
   $("dall").onclick = () => save("year-of-ai-notes.md", COURSE.map(notes).join("\n\n"));
   show();
   return show;

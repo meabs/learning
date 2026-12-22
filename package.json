@@ -1,0 +1,12 @@
+{
+  "name": "a-year-of-ai",
+  "private": true,
+  "license": "(MIT AND CC-BY-4.0)",
+  "description": "Test tools for the course. The site itself has no dependencies and no build step.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node tools/build.js",
+    "test": "node tools/build.js --check && node tests/check.js"
+  },
+  "devDependencies": { "playwright": "1.63.0" }
+}

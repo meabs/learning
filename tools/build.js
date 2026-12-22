@@ -1,7 +1,7 @@
 // Writes the pages that can be read without JavaScript, from the same content as the course: read/, sitemap.xml and part of index.html.
 // Run after changing any lesson: node tools/build.js        Add --check to test that the saved pages are current.
 const fs = require("fs"), path = require("path"), vm = require("vm");
-const root = path.join(__dirname, ".."), site = "https://meabs.github.io/learning/", checking = process.argv.includes("--check"); let stale = 0;
+const root = path.join(__dirname, ".."), site = "https://meabs.github.io/learning/", LICENCE = "https://creativecommons.org/licenses/by/4.0/", checking = process.argv.includes("--check"); let stale = 0;
 const code = ["content", "content-more", "content-technical", "content-advanced", "content-quiz", "content-focus"].map(f => fs.readFileSync(`${root}/js/${f}.js`, "utf8")).join("\n");
 const { COURSE, GLOSSARY, PROJECT, QUARTERS } = vm.runInNewContext(code + "\n" + fs.readFileSync(root + "/js/content-project.js", "utf8") + "\n;({COURSE,GLOSSARY,PROJECT,QUARTERS})");
 const put = (f, text) => { const p = path.join(root, f); if (checking) { if (!fs.existsSync(p) || fs.readFileSync(p, "utf8") !== text) { stale++; console.log("out of date:", f); } } else { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, text); } };
@@ -26,7 +26,7 @@ ${data ? `<script type="application/ld+json">${JSON.stringify(data).replace(/</g
 <body>
 <header class="top"><a class="home" href="../">A year of AI</a><nav aria-label="Course"><a href="./">All months</a></nav></header>
 <main>${body}</main>
-<footer class="foot"><p class="wrap">An independent course, checked against its sources in December 2026.</p></footer>
+<footer class="foot"><p class="wrap">An independent course, checked against its sources in December 2026. Reuse it under <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>, with credit to "A year of AI".</p></footer>
 </body>
 </html>
 `);
@@ -47,14 +47,14 @@ ${m.focus.map(f => `<h2>${f.h}</h2>${f.p}${f.t ? table(f.t) : ""}${f.after || ""
 <h2>Words to know</h2>${li(GLOSSARY.filter(g => g[2] === m.id).map(g => `<b>${g[0]}</b>: ${g[1]}`))}
 <h2>Sources</h2>${src([...m.src, ...m.focus.flatMap(f => f.src || []), ...m.papers, ...m.adv.papers])}
 <p>${next ? `<a href="${next.id}.html">Next, ${next.month}: ${next.title.toLowerCase()}</a>` : `<a href="./">Back to all months</a>`}</p>
-</article>`, { "@context": "https://schema.org", "@type": "LearningResource", name: m.title, description: attr(m.lead), url: `${site}read/${m.id}.html`, inLanguage: "en-GB", isAccessibleForFree: true, teaches: m.can.map(attr), isPartOf: { "@type": "Course", name: "A year of AI", url: site } });
+</article>`, { "@context": "https://schema.org", "@type": "LearningResource", name: m.title, description: attr(m.lead), url: `${site}read/${m.id}.html`, inLanguage: "en-GB", isAccessibleForFree: true, license: LICENCE, teaches: m.can.map(attr), isPartOf: { "@type": "Course", name: "A year of AI", url: site } });
 });
 const about = "The text of a free, independent, hands-on AI course for technology professionals, one page for each month.";
 page("index.html", "All twelve months: A year of AI", about, `<section class="jh"><div class="wrap"><h1>A year of AI, in plain pages</h1><p>${about} The labs, checks and progress tracking are in the interactive version.</p><div class="go"><a class="btn pri" href="../">Open the interactive course</a></div></div></section>
 <article class="wrap check doc">${COURSE.map(m => `<h2><a href="${m.id}.html">${m.month}: ${m.title}</a></h2><p>${m.lead}</p>${li(m.can)}`).join("\n")}
 <h2>The year-long project</h2>${QUARTERS.map((q, k) => `<h3>${q[0]}: ${q[1].toLowerCase()}</h3>${li(COURSE.slice(k * 3, k * 3 + 3).map(m => `<b>${PROJECT[m.id][0]}</b>. ${PROJECT[m.id][1]}`))}`).join("\n")}<p><a href="../#project">Track the project</a></p></article>`);
 put("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${["", "read/", ...COURSE.map(m => `read/${m.id}.html`)].map(u => `  <url><loc>${site}${u}</loc></url>`).join("\n")}\n</urlset>\n`);
-const course = { "@context": "https://schema.org", "@type": "Course", name: "A year of AI", description: "A free, independent, hands-on course for technology professionals who want to understand, engineer and trust AI systems.", url: site, inLanguage: "en-GB", isAccessibleForFree: true, provider: { "@type": "Organization", name: "A year of AI", url: site }, offers: { "@type": "Offer", price: 0, priceCurrency: "GBP", category: "Free" }, hasCourseInstance: { "@type": "CourseInstance", courseMode: "Online", courseWorkload: "PT3H", courseSchedule: { "@type": "Schedule", repeatFrequency: "Weekly", repeatCount: 48 } }, syllabusSections: COURSE.map(m => ({ "@type": "Syllabus", name: `${m.month}: ${m.title}`, description: attr(m.lead) })) };
+const course = { "@context": "https://schema.org", "@type": "Course", name: "A year of AI", description: "A free, independent, hands-on course for technology professionals who want to understand, engineer and trust AI systems.", url: site, inLanguage: "en-GB", isAccessibleForFree: true, license: LICENCE, provider: { "@type": "Organization", name: "A year of AI", url: site }, offers: { "@type": "Offer", price: 0, priceCurrency: "GBP", category: "Free" }, hasCourseInstance: { "@type": "CourseInstance", courseMode: "Online", courseWorkload: "PT3H", courseSchedule: { "@type": "Schedule", repeatFrequency: "Weekly", repeatCount: 48 } }, syllabusSections: COURSE.map(m => ({ "@type": "Syllabus", name: `${m.month}: ${m.title}`, description: attr(m.lead) })) };
 const outline = `<section class="hero"><div class="wrap"><div><h1>Learn how AI really works, one month at a time</h1><p>A free, independent, hands-on course for technology professionals who want to understand, engineer and trust AI systems.</p><noscript><p>The labs and progress tracking need JavaScript. The links below open the full text without it.</p></noscript></div></div></section><section class="wrap check doc">${COURSE.map(m => `<h2><a href="read/${m.id}.html">${m.month}: ${m.title}</a></h2><p>${m.lead}</p>`).join("")}</section>`;
 const swap = (s, tag, x) => s.replace(new RegExp(`<!-- ${tag} -->[\\s\\S]*?<!-- /${tag} -->`), () => `<!-- ${tag} -->${x}<!-- /${tag} -->`);
 put("index.html", swap(swap(fs.readFileSync(root + "/index.html", "utf8"), "course data", `<script type="application/ld+json">${JSON.stringify(course)}</script>`), "outline", outline));

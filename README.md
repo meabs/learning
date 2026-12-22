@@ -24,6 +24,20 @@ After changing any lesson, rebuild the plain pages, then run the tests:
 
     node tools/build.js && node tests/check.js
 
+The tests need Node 22 and Playwright. `npm ci && npx playwright install chromium` sets up the same versions that run on GitHub, and `npm test` runs them there and here. `python3 tests/programs.py` checks every Python program against its saved output.
+
 To refresh the saved output after changing a program:
 
     cd code && for f in *.py; do python3 $f > ${f%.py}.txt; done
+
+## Where things are kept apart
+
+The lessons are plain data, in the `js/content*.js` files. They hold text and settings, and no page logic. `tools/build.js` reads them without a browser and writes the plain pages from them. They are scripts and not JSON so that the site needs no build step and the text can span lines.
+
+Progress is checked against the rules at the top of `js/store.js`. If you add a new kind of saved item, add its rule there.
+
+## Licence
+
+- **Code** is under the [MIT licence](LICENSE).
+- **Content** is under [CC BY 4.0](LICENSE-CONTENT.txt): the lessons, questions, lab text, plain pages, and the handbook, questions and templates in `project/`. Credit "A year of AI" and link to https://meabs.github.io/learning/.
+- Works that the course links to, quotes or summarises stay under their own terms.

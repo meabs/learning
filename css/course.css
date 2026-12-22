@@ -239,3 +239,5 @@ mark{background:var(--yellow);color:#000;padding:1px 2px}
 .doc{max-width:80ch}.doc>*+*{margin-top:16px}.doc h2{margin-top:44px}.doc h3{margin-top:28px}.doc ul{padding-left:22px}
 @media print{.top,.foot,.jump,.next,.row,.lvl{display:none!important}}
 .ol{padding-left:24px}.ol li{margin-top:8px}
+/* Shown when the browser refuses to save */
+#nosave:not(:empty){background:var(--yellow);color:#000;padding-block:12px}#nosave a{color:#000;font-weight:600}
